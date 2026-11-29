@@ -1,9 +1,3 @@
 defmodule Restaurants.LandingPage do
- use RestaurantsWeb, :live_view
-
- 
-
-
+  use RestaurantsWeb, :live_view
 end
-
-
