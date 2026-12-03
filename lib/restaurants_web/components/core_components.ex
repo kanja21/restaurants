@@ -63,23 +63,36 @@ defmodule RestaurantsWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="cursor-pointer"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex items-start gap-3 w-80 sm:w-96 rounded-2xl border p-4 shadow-lg backdrop-blur-md text-sm",
+        @kind == :info &&
+          "border-[#C8D4C2] bg-[#FAF7F2]/95 text-[#1C1917] dark:border-[#394A35] dark:bg-[#1B201A]/95 dark:text-[#F5EFE6]",
+        @kind == :error &&
+          "border-[#E5B8B0] bg-[#FDF4F2]/95 text-[#7F1D1D] dark:border-[#5E2822] dark:bg-[#241413]/95 dark:text-[#FECACA]"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
+        <.icon
+          :if={@kind == :info}
+          name="hero-check-circle"
+          class="size-5 shrink-0 text-[#4D5E47] dark:text-[#8FB085] mt-0.5"
+        />
+        <.icon
+          :if={@kind == :error}
+          name="hero-exclamation-circle"
+          class="size-5 shrink-0 text-[#B84A27] dark:text-[#F87171] mt-0.5"
+        />
+        <div class="flex-1 min-w-0">
+          <p :if={@title} class="font-semibold mb-0.5">{@title}</p>
+          <p class="leading-snug">{msg}</p>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+        <button
+          type="button"
+          class="group self-start cursor-pointer p-0.5"
+          aria-label={gettext("close")}
+        >
+          <.icon name="hero-x-mark" class="size-4 opacity-50 group-hover:opacity-100" />
         </button>
       </div>
     </div>
@@ -101,11 +114,16 @@ defmodule RestaurantsWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" =>
+        "inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3 text-sm font-medium text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#9A3B1E] hover:shadow-md disabled:opacity-50 cursor-pointer dark:bg-[#C95A36] dark:hover:bg-[#B84A27]",
+      nil =>
+        "inline-flex items-center justify-center gap-2 rounded-full border border-[#D8CEC0] bg-white px-5 py-2.5 text-sm font-medium text-[#1C1917] transition-all duration-200 hover:bg-[#F2EBE0] disabled:opacity-50 cursor-pointer dark:border-[#342C26] dark:bg-[#1C1815] dark:text-[#F5EFE6] dark:hover:bg-[#26201B]"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
+        Map.fetch!(variants, assigns[:variant])
       end)
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
@@ -212,8 +230,8 @@ defmodule RestaurantsWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
+    <div class="mb-3">
+      <label for={@id} class="inline-flex items-center gap-2.5 cursor-pointer select-none">
         <input
           type="hidden"
           name={@name}
@@ -221,17 +239,19 @@ defmodule RestaurantsWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
-          <input
-            type="checkbox"
-            id={@id}
-            name={@name}
-            value="true"
-            checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
-            {@rest}
-          />{@label}
-        </span>
+        <input
+          type="checkbox"
+          id={@id}
+          name={@name}
+          value="true"
+          checked={@checked}
+          class={
+            @class ||
+              "size-4 rounded border-[#D8CEC0] text-[#B84A27] focus:ring-[#B84A27] dark:border-[#3A312A] dark:bg-[#1C1815]"
+          }
+          {@rest}
+        />
+        <span class="text-sm text-[#44403C] dark:text-[#D6CEC2]">{@label}</span>
       </label>
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
@@ -240,13 +260,24 @@ defmodule RestaurantsWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div class="mb-3">
+      <label for={@id} class="block">
+        <span
+          :if={@label}
+          class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91] mb-1.5"
+        >
+          {@label}
+        </span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[
+            @class ||
+              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:focus:border-[#E07A53]",
+            @errors != [] &&
+              (@error_class ||
+                 "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")
+          ]}
           multiple={@multiple}
           {@rest}
         >
@@ -261,15 +292,23 @@ defmodule RestaurantsWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div class="mb-3">
+      <label for={@id} class="block">
+        <span
+          :if={@label}
+          class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91] mb-1.5"
+        >
+          {@label}
+        </span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class ||
+              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
+            @errors != [] &&
+              (@error_class ||
+                 "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -282,17 +321,25 @@ defmodule RestaurantsWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
-      <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+    <div class="mb-3">
+      <label for={@id} class="block">
+        <span
+          :if={@label}
+          class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91] mb-1.5"
+        >
+          {@label}
+        </span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class ||
+              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
+            @errors != [] &&
+              (@error_class ||
+                 "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")
           ]}
           {@rest}
         />
@@ -305,8 +352,8 @@ defmodule RestaurantsWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
-      <.icon name="hero-exclamation-circle" class="size-5" />
+    <p class="mt-1.5 flex gap-1.5 items-center text-xs font-medium text-[#B91C1C] dark:text-[#F87171]">
+      <.icon name="hero-exclamation-circle-micro" class="size-4 shrink-0" />
       {render_slot(@inner_block)}
     </p>
     """

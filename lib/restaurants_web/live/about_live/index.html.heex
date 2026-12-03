@@ -1,0 +1,183 @@
+<Layouts.app flash={@flash} current_nav={:about} current_user={assigns[:current_user]}>
+  <%!-- Configurable Editorial Story Section --%>
+  <section
+    id="our-story-section"
+    class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]"
+  >
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            {@story.eyebrow}
+          </p>
+          <h1
+            id="story-headline"
+            class="font-editorial text-4xl sm:text-5xl font-medium leading-tight text-[#1C1917] dark:text-[#F5EFE6]"
+          >
+            {@story.headline}
+          </h1>
+
+          <div id="story-body" class="space-y-4">
+            <p
+              :for={paragraph <- @story_paragraphs}
+              class="text-base leading-relaxed text-[#57534E] dark:text-[#A89F91]"
+            >
+              {paragraph}
+            </p>
+          </div>
+
+          <blockquote
+            :if={@story.founder_quote && String.trim(@story.founder_quote) != ""}
+            id="story-founder-quote"
+            class="mt-6 rounded-2xl border-l-4 border-[#B84A27] dark:border-[#E07A53] bg-white/80 dark:bg-[#1C1815] p-5 space-y-2"
+          >
+            <p class="font-editorial text-lg italic text-[#1C1917] dark:text-[#F5EFE6] leading-relaxed">
+              &ldquo;{@story.founder_quote}&rdquo;
+            </p>
+            <footer
+              :if={@story.founder_name && String.trim(@story.founder_name) != ""}
+              class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C] dark:text-[#A89F91]"
+            >
+              &mdash; {@story.founder_name}
+            </footer>
+          </blockquote>
+        </div>
+
+        <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+          <img
+            id="story-primary-image"
+            src={@story.primary_image_path || ~p"/images/chef-hearth.jpg"}
+            alt={@story.headline}
+            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E7DFD3] dark:border-[#2E2722]"
+          />
+          <img
+            src={@story.secondary_image_path || ~p"/images/dish-pasta.jpg"}
+            alt="Melprichi Restaurant signature dish"
+            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E7DFD3] dark:border-[#2E2722] mt-8"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Culinary Team --%>
+  <section id="team-section" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="max-w-xl mb-12 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+        The People
+      </p>
+      <h2 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+        Meet the Kitchen &amp; Cellar
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+      <div
+        :for={member <- @team}
+        class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 space-y-3"
+      >
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+          {member.role}
+        </p>
+        <h3 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          {member.name}
+        </h3>
+        <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          {member.bio}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Sourcing Partners & Configurable Visit Info --%>
+  <section
+    id="visit-section"
+    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/60 dark:bg-[#161310] py-20"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div class="lg:col-span-6 space-y-6">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            Local Provenance
+          </p>
+          <h2 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            Farms &amp; Makers We Work With
+          </h2>
+        </div>
+
+        <ul class="divide-y divide-[#E2D8C9] dark:divide-[#2E2722]">
+          <li
+            :for={partner <- @partners}
+            class="py-4 flex flex-col sm:flex-row sm:justify-between gap-1"
+          >
+            <span class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+              {partner.name}
+            </span>
+            <span class="text-sm text-[#57534E] dark:text-[#A89F91]">{partner.focus}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-8 space-y-6 shadow-sm">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+              Visit Melprichi Restaurant
+            </p>
+            <h2 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+              Hours &amp; Directions
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+            <div class="space-y-2">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Address &amp; Contact
+              </h3>
+              <div class="text-[#1C1917] dark:text-[#F5EFE6] leading-relaxed">
+                <p :for={line <- @address_lines}>{line}</p>
+              </div>
+              <p
+                :if={@story.phone && @story.phone != ""}
+                class="text-[#57534E] dark:text-[#A89F91] pt-1"
+              >
+                {@story.phone}
+              </p>
+              <p
+                :if={@story.email && @story.email != ""}
+                class="text-[#57534E] dark:text-[#A89F91]"
+              >
+                {@story.email}
+              </p>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Service Hours
+              </h3>
+              <p :for={line <- @hours_lines} class="text-[#1C1917] dark:text-[#F5EFE6]">
+                {line}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-4 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+            <.link
+              navigate={~p"/reservations"}
+              class="inline-flex items-center gap-2 rounded-full bg-[#B84A27] px-6 py-2.5 text-sm font-medium text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36] transition-colors"
+            >
+              <span>Reserve a Table</span>
+              <.icon name="hero-arrow-right-micro" class="size-4" />
+            </.link>
+            <.link
+              navigate={~p"/menu"}
+              class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+            >
+              <span>Browse Menu</span>
+            </.link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

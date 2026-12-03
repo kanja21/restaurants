@@ -1,0 +1,814 @@
+<Layouts.app flash={@flash} current_nav={:menu} current_user={assigns[:current_user]}>
+  <% total_bag_items = bag_item_count(@bag) %>
+  <% bag_list = bag_entries(@bag) %>
+  <% totals = Orders.calculate_totals(bag_list) %>
+
+  <%!-- Menu Hero Header --%>
+  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            Order Food Online &middot; Pay with Mobile Money
+          </p>
+          <h1 class="font-editorial text-4xl sm:text-5xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            The Evening Menu
+          </h1>
+          <p class="text-sm sm:text-base text-[#57534E] dark:text-[#A89F91]">
+            Add dishes to your order for pickup or delivery and pay instantly using your Zambian
+            mobile number via <strong class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">MTN MoMo</strong>, <strong class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">Airtel Money</strong>, or <strong class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">Zamtel Kwacha</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="open-bag-btn"
+            phx-click="toggle_bag"
+            class="inline-flex items-center gap-3 rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-6 py-3 text-sm font-medium text-[#FAF7F2] shadow-md transition-all hover:bg-[#B84A27] dark:hover:bg-[#B84A27] cursor-pointer"
+          >
+            <.icon name="hero-shopping-bag" class="size-5" />
+            <span>Order Bag</span>
+            <span
+              id="bag-count-badge"
+              class="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[#FAF7F2]/20 px-2 text-xs font-semibold"
+            >
+              {total_bag_items}
+            </span>
+            <span
+              :if={total_bag_items > 0}
+              class="text-xs opacity-90 border-l border-white/20 pl-2.5"
+            >
+              {Menu.format_currency(totals.subtotal_cents)}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Interactive Filter & Search Controls --%>
+  <section class="sticky top-20 z-30 border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2]/95 dark:bg-[#12100E]/95 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <%!-- Category Tabs --%>
+        <div
+          role="tablist"
+          aria-label="Menu categories"
+          class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"
+        >
+          <button
+            :for={cat <- @categories}
+            type="button"
+            role="tab"
+            id={"category-tab-#{cat.key}"}
+            phx-click="select_category"
+            phx-value-category={cat.key}
+            class={[
+              "shrink-0 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@selected_category == cat.key,
+                do: "bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:bg-[#C95A36]",
+                else:
+                  "border border-[#E2D8C9] dark:border-[#302923] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B84A27]/50"
+              )
+            ]}
+          >
+            {cat.label}
+          </button>
+        </div>
+
+        <%!-- Search Input --%>
+        <.form
+          for={@search_form}
+          id="menu-search-form"
+          phx-change="search"
+          phx-submit="search"
+          class="w-full lg:w-72"
+        >
+          <div class="relative">
+            <.icon
+              name="hero-magnifying-glass"
+              class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-[#78716C]"
+            />
+            <input
+              type="search"
+              id="menu-search-input"
+              name="search[query]"
+              value={@search_query}
+              phx-debounce="200"
+              placeholder="Search dishes, ingredients..."
+              class="w-full rounded-full border border-[#DDD3C5] bg-white pl-10 pr-4 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#1C1815] dark:text-[#F5EFE6] dark:placeholder:text-[#78716C]"
+            />
+          </div>
+        </.form>
+      </div>
+
+      <%!-- Dietary Tags & Result Count --%>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C] dark:text-[#A89F91] mr-1">
+            Dietary:
+          </span>
+          <button
+            :for={opt <- @dietary_options}
+            type="button"
+            id={"dietary-filter-#{opt.key}"}
+            phx-click="toggle_dietary"
+            phx-value-tag={opt.key}
+            class={[
+              "rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+              if(@selected_dietary == opt.key,
+                do: "bg-[#4D5E47] text-[#FAF7F2] dark:bg-[#6D8564] dark:text-[#12100E]",
+                else:
+                  "bg-[#EFE8DC] dark:bg-[#221D19] text-[#57534E] dark:text-[#C7BEB1] hover:bg-[#E5DBCA] dark:hover:bg-[#2E2722]"
+              )
+            ]}
+          >
+            {opt.label}
+          </button>
+
+          <button
+            :if={@selected_category != "all" || @selected_dietary != nil || @search_query != ""}
+            type="button"
+            id="clear-filters-btn"
+            phx-click="clear_filters"
+            class="text-xs font-medium text-[#B84A27] dark:text-[#E07A53] hover:underline ml-2 cursor-pointer"
+          >
+            Reset filters
+          </button>
+        </div>
+
+        <p id="menu-item-count" class="text-xs text-[#78716C] dark:text-[#A89F91]">
+          Showing
+          <span class="font-semibold text-[#1C1917] dark:text-[#F5EFE6]">{@item_count}</span>
+          {if @item_count == 1, do: "dish", else: "dishes"}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Streamed Menu Grid --%>
+  <section class="mx-auto max-w-7xl px-4 py-12 pb-24 sm:px-6 lg:px-8">
+    <div
+      id="menu-items-grid"
+      phx-update="stream"
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
+    >
+      <div
+        id="menu-empty-state"
+        class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 px-6 py-16 text-center"
+      >
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFE8DC] dark:bg-[#26201B] text-[#78716C] mb-4">
+          <.icon name="hero-magnifying-glass" class="size-6" />
+        </span>
+        <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          No dishes match your selection
+        </h3>
+        <p class="mt-1.5 text-sm text-[#57534E] dark:text-[#A89F91] max-w-sm">
+          Try clearing one of your dietary filters or exploring another section of tonight&rsquo;s menu.
+        </p>
+        <button
+          type="button"
+          phx-click="clear_filters"
+          class="mt-5 rounded-full bg-[#B84A27] px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] hover:bg-[#9A3B1E] cursor-pointer"
+        >
+          Show All Dishes
+        </button>
+      </div>
+
+      <article
+        :for={{id, item} <- @streams.menu_items}
+        id={id}
+        class="group flex flex-col overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs transition-all duration-300 hover:shadow-lg"
+      >
+        <div class="relative aspect-[4/3] overflow-hidden bg-[#E7DFD3] dark:bg-[#26201B]">
+          <img
+            src={item.image_path || ~p"/images/dish-woodfired.jpg"}
+            alt={item.name}
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div class="absolute top-3 left-3 flex items-center gap-1.5">
+            <span class="rounded-full bg-[#1C1917]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] backdrop-blur-sm">
+              {Menu.category_label(item.category)}
+            </span>
+          </div>
+          <% qty_in_bag = item_bag_qty(@bag, item.id) %>
+          <span
+            :if={qty_in_bag > 0}
+            class="absolute top-3 right-3 rounded-full bg-[#B84A27] px-2.5 py-1 text-xs font-semibold text-[#FAF7F2] shadow-md"
+          >
+            {qty_in_bag} in bag
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col p-6">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="font-editorial text-xl font-medium leading-snug text-[#1C1917] dark:text-[#F5EFE6]">
+              {item.name}
+            </h2>
+            <span class="shrink-0 font-editorial text-lg font-semibold text-[#B84A27] dark:text-[#E07A53]">
+              {Menu.format_price(item.price_cents)}
+            </span>
+          </div>
+
+          <p class="mt-2.5 flex-1 text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+            {item.description}
+          </p>
+
+          <div class="mt-4 flex flex-wrap items-center gap-1.5">
+            <span
+              :for={tag <- item.dietary_tags}
+              class="rounded-full bg-[#F5EFE6] dark:bg-[#26201B] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
+            >
+              {tag}
+            </span>
+            <span class="ml-auto inline-flex items-center gap-1 text-[11px] text-[#78716C] dark:text-[#A89F91]">
+              <.icon name="hero-clock-micro" class="size-3.5" />
+              {item.prep_time_minutes} min
+            </span>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-[#F0E9DE] dark:border-[#2A231E]">
+            <button
+              type="button"
+              id={"add-to-order-#{item.id}"}
+              phx-click="add_to_bag"
+              phx-value-id={item.id}
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#1C1917] dark:border-[#E07A53]/50 bg-transparent px-4 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] transition-all hover:bg-[#1C1917] hover:text-[#FAF7F2] dark:hover:bg-[#C95A36] dark:hover:border-[#C95A36] cursor-pointer"
+            >
+              <.icon name="hero-plus-micro" class="size-4" />
+              <span>Add to Order</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <%!-- Floating Quick Checkout Bar when bag has items --%>
+  <div
+    :if={total_bag_items > 0 and not @bag_open?}
+    id="floating-bag-bar"
+    class="fixed bottom-5 right-5 z-40"
+  >
+    <button
+      type="button"
+      phx-click="toggle_bag"
+      class="inline-flex items-center gap-3 rounded-full bg-[#B84A27] dark:bg-[#C95A36] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-xl transition-all hover:bg-[#9A3B1E] hover:-translate-y-0.5 cursor-pointer"
+    >
+      <.icon name="hero-device-phone-mobile" class="size-5" />
+      <span>
+        Checkout ({total_bag_items}) &middot; {Menu.format_currency(totals.total_cents)}
+      </span>
+      <.icon name="hero-arrow-right-micro" class="size-4" />
+    </button>
+  </div>
+
+  <%!-- Slide-Over Food Order & Mobile Money Checkout Drawer --%>
+  <%= if @bag_open? do %>
+    <div id="order-bag-drawer" class="fixed inset-0 z-50 flex justify-end">
+      <div
+        class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs transition-opacity"
+        phx-click="close_bag"
+      />
+
+      <aside class="relative z-10 flex h-full w-full max-w-lg flex-col bg-[#FAF7F2] dark:bg-[#161310] shadow-2xl border-l border-[#E7DFD3] dark:border-[#2E2722]">
+        <div class="flex items-center justify-between border-b border-[#E7DFD3] dark:border-[#2E2722] px-6 py-5">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+              Melprichi Online Order
+            </p>
+            <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+              Your Food Order
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="close-bag-btn"
+            phx-click="close_bag"
+            aria-label="Close order bag"
+            class="rounded-full p-2 text-[#57534E] hover:bg-[#EFE8DC] dark:text-[#A89F91] dark:hover:bg-[#241E1A] cursor-pointer"
+          >
+            <.icon name="hero-x-mark" class="size-5" />
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+          <%= cond do %>
+            <% @pending_payment_order != nil -> %>
+              <%!-- Mobile Money USSD Push Approval Step --%>
+              <div
+                id="mobile-money-prompt"
+                class="rounded-2xl border border-[#B84A27]/30 dark:border-[#E07A53]/40 bg-white dark:bg-[#1C1815] p-6 space-y-5 shadow-sm"
+              >
+                <div class="flex items-center gap-3.5">
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#B84A27]/12 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
+                    <.icon name="hero-device-phone-mobile" class="size-6" />
+                  </span>
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                      Approve on Your Phone
+                    </p>
+                    <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {Orders.payment_method_label(@pending_payment_order.payment_method)}
+                    </h3>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#E7DFD3] dark:border-[#2E2722] p-4 space-y-2.5 text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-[#78716C] dark:text-[#A89F91]">Mobile Number</span>
+                    <span
+                      id="prompt-mobile-number"
+                      class="font-semibold text-[#1C1917] dark:text-[#F5EFE6]"
+                    >
+                      {@pending_payment_order.payment_phone}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#78716C] dark:text-[#A89F91]">Amount Due</span>
+                    <span class="font-semibold text-[#B84A27] dark:text-[#E07A53]">
+                      {Menu.format_currency(@pending_payment_order.total_cents)}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#78716C] dark:text-[#A89F91]">Payment Reference</span>
+                    <span class="font-mono text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@pending_payment_order.payment_reference}
+                    </span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#78716C] dark:text-[#A89F91]">Order Code</span>
+                    <span class="font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@pending_payment_order.order_code}
+                    </span>
+                  </div>
+                </div>
+
+                <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+                  Check your phone for the Mobile Money payment prompt from
+                  <strong class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">Melprichi Restaurant</strong>
+                  and enter your PIN to authorize payment. Once approved, tap the button below to
+                  send your order straight to our kitchen.
+                </p>
+
+                <div class="space-y-2.5 pt-1">
+                  <button
+                    type="button"
+                    id="confirm-mobile-payment-btn"
+                    phx-click="confirm_mobile_payment"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#4D5E47] hover:bg-[#3E4D39] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-colors cursor-pointer"
+                  >
+                    <.icon name="hero-check-circle-micro" class="size-5" />
+                    <span>I&rsquo;ve Approved Payment on My Phone</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="resend-mobile-prompt-btn"
+                    phx-click="resend_mobile_prompt"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors cursor-pointer"
+                  >
+                    <.icon name="hero-arrow-path-micro" class="size-4" />
+                    <span>Resend Prompt to Phone</span>
+                  </button>
+                </div>
+              </div>
+            <% @confirmed_order != nil -> %>
+              <div
+                id="order-confirmation"
+                class="rounded-2xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C1815] p-6 space-y-5"
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]">
+                      <.icon name="hero-check-circle" class="size-6" />
+                    </span>
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#4D5E47] dark:text-[#8FB085]">
+                        Order Confirmed
+                      </p>
+                      <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                        Code: {@confirmed_order.order_code}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <span
+                    id="order-payment-status-badge"
+                    class={[
+                      "rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]",
+                      if(@confirmed_order.payment_status == "paid",
+                        do: "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]",
+                        else: "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#C7BEB1]"
+                      )
+                    ]}
+                  >
+                    {if @confirmed_order.payment_status == "paid", do: "Paid", else: "Pay Later"}
+                  </span>
+                </div>
+
+                <div
+                  :if={@confirmed_order.status == "ready"}
+                  id="drawer-food-ready-alert"
+                  class="rounded-xl border border-[#4D5E47]/40 bg-[#4D5E47]/15 p-3.5 text-sm text-[#1C1917] dark:text-[#F5EFE6]"
+                >
+                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#4D5E47] dark:text-[#8FB085] mb-1">
+                    Food is Ready!
+                  </p>
+                  <p>{@confirmed_order.ready_message || "Your order is ready!"}</p>
+                </div>
+
+                <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+                  Thank you, <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    {@confirmed_order.customer_name}
+                  </span>.
+                  Our kitchen has your {if @confirmed_order.fulfillment_type == "delivery",
+                    do: "delivery",
+                    else: "pickup"} order scheduled for <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    {@confirmed_order.pickup_time}
+                  </span>.
+                </p>
+
+                <div class="rounded-xl bg-[#FAF7F2] dark:bg-[#14110F] p-3.5 space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-[#78716C]">Payment Method</span>
+                    <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {Orders.payment_method_label(@confirmed_order.payment_method)}
+                    </span>
+                  </div>
+                  <div :if={@confirmed_order.payment_phone} class="flex justify-between">
+                    <span class="text-[#78716C]">Paid via Mobile</span>
+                    <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@confirmed_order.payment_phone}
+                    </span>
+                  </div>
+                  <div :if={@confirmed_order.payment_reference} class="flex justify-between">
+                    <span class="text-[#78716C]">Reference</span>
+                    <span class="font-mono font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@confirmed_order.payment_reference}
+                    </span>
+                  </div>
+                  <div :if={@confirmed_order.delivery_address} class="flex justify-between gap-4">
+                    <span class="text-[#78716C] shrink-0">Delivery Address</span>
+                    <span class="font-medium text-right text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@confirmed_order.delivery_address}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="border-t border-[#EFE8DC] dark:border-[#2A231E] pt-4 space-y-2 text-sm">
+                  <div
+                    :for={line <- @confirmed_order.items}
+                    class="flex justify-between text-[#44403C] dark:text-[#D6CEC2]"
+                  >
+                    <span>{line.quantity} &times; {line.item_name}</span>
+                    <span>{Menu.format_currency(line.unit_price_cents * line.quantity)}</span>
+                  </div>
+                  <div class="flex justify-between font-semibold text-[#1C1917] dark:text-[#F5EFE6] pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                    <span>
+                      {if @confirmed_order.payment_status == "paid",
+                        do: "Total Paid",
+                        else: "Total Due"}
+                    </span>
+                    <span>{Menu.format_currency(@confirmed_order.total_cents)}</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                  <.link
+                    id="track-order-live-link"
+                    navigate={~p"/track/#{@confirmed_order.order_code}"}
+                    class="w-full text-center rounded-full bg-[#B84A27] dark:bg-[#C95A36] px-5 py-2.5 text-sm font-semibold text-[#FAF7F2] hover:bg-[#9A3B1E]"
+                  >
+                    Track Order Live &rarr;
+                  </.link>
+                  <button
+                    type="button"
+                    phx-click="close_bag"
+                    class="w-full rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] cursor-pointer"
+                  >
+                    Back to Menu
+                  </button>
+                </div>
+              </div>
+            <% bag_list == [] -> %>
+              <div class="flex flex-col items-center justify-center py-16 text-center space-y-3">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE8DC] dark:bg-[#241E1A] text-[#78716C]">
+                  <.icon name="hero-shopping-bag" class="size-7" />
+                </span>
+                <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  Your order bag is empty
+                </h3>
+                <p class="text-sm text-[#57534E] dark:text-[#A89F91] max-w-xs">
+                  Add dishes from tonight&rsquo;s menu and pay seamlessly with MTN MoMo, Airtel
+                  Money, or Zamtel Kwacha.
+                </p>
+              </div>
+            <% true -> %>
+              <%!-- Line Items --%>
+              <ul id="bag-items-list" class="divide-y divide-[#E7DFD3] dark:divide-[#2E2722]">
+                <li
+                  :for={entry <- bag_list}
+                  id={"bag-item-#{entry.item.id}"}
+                  class="py-3.5 flex items-start justify-between gap-4"
+                >
+                  <div class="space-y-1">
+                    <p class="font-editorial text-base font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {entry.item.name}
+                    </p>
+                    <p class="text-xs text-[#78716C] dark:text-[#A89F91]">
+                      {Menu.format_currency(entry.item.price_cents)} each
+                    </p>
+                    <div class="inline-flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        phx-click="update_qty"
+                        phx-value-id={entry.item.id}
+                        phx-value-delta="-1"
+                        aria-label="Decrease quantity"
+                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] text-xs hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                      >
+                        -
+                      </button>
+                      <span class="min-w-5 text-center text-sm font-medium">{entry.quantity}</span>
+                      <button
+                        type="button"
+                        phx-click="update_qty"
+                        phx-value-id={entry.item.id}
+                        phx-value-delta="1"
+                        aria-label="Increase quantity"
+                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] text-xs hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        phx-click="remove_from_bag"
+                        phx-value-id={entry.item.id}
+                        class="ml-2 text-xs text-[#78716C] hover:text-[#B84A27] cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                  <span class="font-medium text-sm text-[#1C1917] dark:text-[#F5EFE6]">
+                    {Menu.format_currency(entry.item.price_cents * entry.quantity)}
+                  </span>
+                </li>
+              </ul>
+
+              <%!-- Order Totals --%>
+              <div class="rounded-2xl bg-[#F2EBE0] dark:bg-[#1C1815] p-4 space-y-2 text-sm">
+                <div class="flex justify-between text-[#57534E] dark:text-[#A89F91]">
+                  <span>Subtotal</span>
+                  <span>{Menu.format_currency(totals.subtotal_cents)}</span>
+                </div>
+                <div class="flex justify-between text-[#57534E] dark:text-[#A89F91]">
+                  <span>Estimated Tax</span>
+                  <span>{Menu.format_currency(totals.tax_cents)}</span>
+                </div>
+                <div class="flex justify-between border-t border-[#DFD5C5] dark:border-[#2E2722] pt-2 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
+                  <span>Total</span>
+                  <span>{Menu.format_currency(totals.total_cents)}</span>
+                </div>
+              </div>
+
+              <%!-- Checkout Form (requires customer login so order belongs to user) --%>
+              <%= if is_nil(assigns[:current_user]) do %>
+                <div
+                  id="order-login-required"
+                  class="rounded-2xl border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] p-6 text-center space-y-4"
+                >
+                  <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]">
+                    <.icon name="hero-lock-closed" class="size-5" />
+                  </span>
+                  <div class="space-y-1">
+                    <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      Sign in to Complete Your Order
+                    </h3>
+                    <p class="text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+                      Create a free account or sign in so your order is linked privately to you and
+                      only you can track when your food is ready.
+                    </p>
+                  </div>
+                  <div class="flex flex-col gap-2 pt-1">
+                    <.link
+                      id="drawer-register-link"
+                      navigate={~p"/register"}
+                      class="w-full rounded-full bg-[#B84A27] px-5 py-3 text-sm font-semibold text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36]"
+                    >
+                      Register an Account
+                    </.link>
+                    <.link
+                      id="drawer-login-link"
+                      navigate={~p"/login"}
+                      class="w-full rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A]"
+                    >
+                      Already Registered? Sign In
+                    </.link>
+                  </div>
+                </div>
+              <% else %>
+                <.form
+                  for={@order_form}
+                  id="pickup-order-form"
+                  phx-change="validate_order"
+                  phx-submit="place_order"
+                  class="space-y-4 pt-2"
+                >
+                  <.input
+                    field={@order_form[:fulfillment_type]}
+                    type="hidden"
+                    value={@selected_fulfillment}
+                  />
+                  <.input
+                    field={@order_form[:payment_method]}
+                    type="hidden"
+                    value={@selected_payment_method}
+                  />
+
+                  <%!-- Fulfillment Type: Pickup or Delivery --%>
+                  <div class="space-y-2">
+                    <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
+                      Order Type
+                    </p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        id="fulfillment-pickup"
+                        phx-click="select_fulfillment"
+                        phx-value-type="pickup"
+                        class={[
+                          "rounded-xl border px-4 py-2.5 text-sm font-medium transition-all cursor-pointer",
+                          if(@selected_fulfillment == "pickup",
+                            do:
+                              "border-[#B84A27] bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53] dark:text-[#E07A53]",
+                            else:
+                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2]"
+                          )
+                        ]}
+                      >
+                        Kitchen Pickup
+                      </button>
+                      <button
+                        type="button"
+                        id="fulfillment-delivery"
+                        phx-click="select_fulfillment"
+                        phx-value-type="delivery"
+                        class={[
+                          "rounded-xl border px-4 py-2.5 text-sm font-medium transition-all cursor-pointer",
+                          if(@selected_fulfillment == "delivery",
+                            do:
+                              "border-[#B84A27] bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53] dark:text-[#E07A53]",
+                            else:
+                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2]"
+                          )
+                        ]}
+                      >
+                        Delivery
+                      </button>
+                    </div>
+                  </div>
+
+                  <%!-- Payment Method Selector (Mobile Money / Cash) --%>
+                  <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
+                        Pay with Mobile Number
+                      </p>
+                      <span class="text-[11px] text-[#78716C]">Instant ZMW Checkout</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <button
+                        :for={pm <- @payment_methods}
+                        type="button"
+                        id={"payment-method-#{pm.key}"}
+                        phx-click="select_payment_method"
+                        phx-value-method={pm.key}
+                        class={[
+                          "text-left rounded-xl border p-3 transition-all cursor-pointer",
+                          if(@selected_payment_method == pm.key,
+                            do:
+                              "border-[#B84A27] bg-[#B84A27]/5 ring-1 ring-[#B84A27] dark:border-[#E07A53] dark:bg-[#E07A53]/10 dark:ring-[#E07A53]",
+                            else:
+                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] hover:border-[#B84A27]/50"
+                          )
+                        ]}
+                      >
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                            {pm.label}
+                          </span>
+                          <span class={[
+                            "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                            pm.badge_bg
+                          ]}>
+                            {pm.prefixes}
+                          </span>
+                        </div>
+                      </button>
+                    </div>
+
+                    <div
+                      :if={Orders.mobile_money?(@selected_payment_method)}
+                      class="rounded-2xl border border-[#B84A27]/25 bg-white dark:bg-[#1C1815] p-4 pt-3"
+                    >
+                      <.input
+                        field={@order_form[:payment_phone]}
+                        type="tel"
+                        label={"#{Orders.payment_method_label(@selected_payment_method)} Number"}
+                        placeholder="097 123 4567 or +260 96 123 4567"
+                        required
+                      />
+                      <p class="text-[11px] text-[#78716C] dark:text-[#A89F91] -mt-1">
+                        We will send a payment approval prompt directly to this Zambian mobile number.
+                      </p>
+                    </div>
+                  </div>
+
+                  <%!-- Customer Details --%>
+                  <div class="space-y-1 pt-2 border-t border-[#E7DFD3] dark:border-[#2E2722]">
+                    <h3 class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6] mb-3">
+                      Contact &amp; {if @selected_fulfillment == "delivery",
+                        do: "Delivery",
+                        else: "Pickup"} Details
+                    </h3>
+
+                    <.input
+                      field={@order_form[:customer_name]}
+                      type="text"
+                      label="Full Name"
+                      placeholder="Chileshe Mwansa"
+                      required
+                    />
+                    <.input
+                      field={@order_form[:customer_email]}
+                      type="email"
+                      label="Email"
+                      placeholder="chileshe@example.com"
+                      required
+                    />
+                    <.input
+                      field={@order_form[:customer_phone]}
+                      type="tel"
+                      label="Contact Phone"
+                      placeholder="097 555 0142"
+                      required
+                    />
+                    <div :if={@selected_fulfillment == "delivery"}>
+                      <.input
+                        field={@order_form[:delivery_address]}
+                        type="text"
+                        label="Delivery Address"
+                        placeholder="Plot 42, Kabulonga Road, Lusaka"
+                        required
+                      />
+                    </div>
+                    <.input
+                      field={@order_form[:pickup_time]}
+                      type="select"
+                      label={
+                        if @selected_fulfillment == "delivery",
+                          do: "Preferred Delivery Time",
+                          else: "Preferred Pickup Time"
+                      }
+                      options={Enum.map(@pickup_times, &{&1, &1})}
+                    />
+                    <.input
+                      field={@order_form[:notes]}
+                      type="textarea"
+                      label="Allergies or Kitchen Notes (Optional)"
+                      rows="2"
+                      placeholder="Extra chili oil, gate code..."
+                    />
+                  </div>
+
+                  <div class="pt-2">
+                    <button
+                      type="submit"
+                      id="submit-pickup-order-btn"
+                      phx-disable-with="Processing order..."
+                      class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#9A3B1E] dark:bg-[#C95A36] dark:hover:bg-[#B84A27] cursor-pointer"
+                    >
+                      <%= if Orders.mobile_money?(@selected_payment_method) do %>
+                        <.icon name="hero-device-phone-mobile-micro" class="size-5" />
+                        <span>
+                          Pay {Menu.format_currency(totals.total_cents)} via {Orders.payment_method_label(
+                            @selected_payment_method
+                          )}
+                        </span>
+                      <% else %>
+                        <span>Place Order &middot; {Menu.format_currency(totals.total_cents)}</span>
+                      <% end %>
+                    </button>
+                  </div>
+                </.form>
+              <% end %>
+          <% end %>
+        </div>
+      </aside>
+    </div>
+  <% end %>
+</Layouts.app>

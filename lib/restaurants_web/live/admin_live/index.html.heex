@@ -1,0 +1,1809 @@
+<Layouts.app flash={@flash} current_nav={:admin} current_admin={@current_admin}>
+  <%!-- Header Banner --%>
+  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex items-center gap-2 rounded-full bg-[#4D5E47]/12 px-3 py-1 text-xs font-semibold text-[#4D5E47] dark:text-[#8FB085]">
+              <span class="h-2 w-2 rounded-full bg-[#4D5E47] dark:bg-[#8FB085] animate-pulse" />
+              <span>Live Kitchen Sync Active</span>
+            </div>
+            <span class="text-xs text-[#78716C] dark:text-[#A89F91]">
+              Signed in as
+              <strong class="text-[#1C1917] dark:text-[#F5EFE6]">{@current_admin.name}</strong>
+              ({@current_admin.email})
+            </span>
+            <.link
+              id="admin-logout-link"
+              href={~p"/admin/logout"}
+              method="delete"
+              class="inline-flex items-center gap-1 rounded-full border border-[#DDD3C5] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
+            >
+              <.icon name="hero-arrow-right-on-rectangle-micro" class="size-3.5" />
+              <span>Sign Out</span>
+            </.link>
+          </div>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            Melprichi Kitchen &amp; Website Manager
+          </h1>
+          <p class="text-sm text-[#57534E] dark:text-[#A89F91] max-w-2xl">
+            Monitor incoming Mobile Money food orders in real time, notify clients when their food
+            is ready, set food prices in ZMW, and upload dish or website photos.
+          </p>
+        </div>
+
+        <%!-- Navigation Tabs --%>
+        <div
+          role="tablist"
+          class="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-1.5 self-start lg:self-auto"
+        >
+          <button
+            type="button"
+            id="admin-tab-orders"
+            phx-click="switch_tab"
+            phx-value-tab="orders"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :orders,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Orders ({@stats.total_count})
+          </button>
+          <button
+            type="button"
+            id="admin-tab-menu"
+            phx-click="switch_tab"
+            phx-value-tab="menu"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :menu,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Menu, Prices &amp; Photos
+          </button>
+          <button
+            type="button"
+            id="admin-tab-gallery"
+            phx-click="switch_tab"
+            phx-value-tab="gallery"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :gallery,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Carousel &amp; Images
+          </button>
+          <button
+            type="button"
+            id="admin-tab-reservations"
+            phx-click="switch_tab"
+            phx-value-tab="reservations"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :reservations,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Reservations ({length(@reservations)})
+          </button>
+          <button
+            type="button"
+            id="admin-tab-visitors"
+            phx-click="switch_tab"
+            phx-value-tab="visitors"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :visitors,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Visitors ({@visitor_stats.unique_visitors})
+          </button>
+          <button
+            type="button"
+            id="admin-tab-customers"
+            phx-click="switch_tab"
+            phx-value-tab="customers"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :customers,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Registered ({@customer_stats.total_count})
+          </button>
+          <button
+            type="button"
+            id="admin-tab-story"
+            phx-click="switch_tab"
+            phx-value-tab="story"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :story,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Our Story
+          </button>
+          <button
+            type="button"
+            id="admin-tab-account"
+            phx-click="switch_tab"
+            phx-value-tab="account"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :account,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Account
+          </button>
+        </div>
+      </div>
+
+      <%!-- Live KPI Summary --%>
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div
+          id="admin-customers-kpi"
+          phx-click="switch_tab"
+          phx-value-tab="customers"
+          class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
+        >
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
+            Registered Users
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            {@customer_stats.total_count}
+            <span class="text-xs font-sans font-normal text-[#78716C]">
+              (+{@customer_stats.today_count} today)
+            </span>
+          </p>
+        </div>
+        <div
+          id="admin-visitor-kpi"
+          phx-click="switch_tab"
+          phx-value-tab="visitors"
+          class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
+        >
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
+            Website Visitors
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            {@visitor_stats.unique_visitors}
+            <span class="text-xs font-sans font-normal text-[#78716C]">
+              ({@visitor_stats.total_views} views)
+            </span>
+          </p>
+        </div>
+        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+            Active Kitchen Orders
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            {@stats.active_count}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
+            Ready for Client
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#4D5E47] dark:text-[#8FB085] mt-1">
+            {@stats.ready_count}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+            Paid Mobile Money
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#B84A27] dark:text-[#E07A53] mt-1">
+            {Menu.format_currency(@stats.paid_total_cents)}
+          </p>
+        </div>
+        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+            Total Orders
+          </p>
+          <p class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            {@stats.total_count}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <%= cond do %>
+      <% @active_tab == :orders -> %>
+        <div id="admin-orders-panel" class="space-y-6">
+          <%!-- Status Filters --%>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              :for={filter <- @order_filters}
+              type="button"
+              id={"order-filter-#{filter.key}"}
+              phx-click="filter_orders"
+              phx-value-status={filter.key}
+              class={[
+                "rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                if(@selected_status == filter.key,
+                  do: "bg-[#1C1917] text-[#FAF7F2] dark:bg-[#C95A36]",
+                  else:
+                    "border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27]"
+                )
+              ]}
+            >
+              {filter.label}
+            </button>
+          </div>
+
+          <%!-- Live Orders Stream --%>
+          <div id="admin-orders-list" phx-update="stream" class="space-y-5">
+            <div
+              id="admin-orders-empty"
+              class="hidden only:flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 p-14 text-center space-y-2"
+            >
+              <.icon name="hero-inbox" class="size-8 text-[#78716C]" />
+              <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                No orders in this queue yet
+              </h3>
+              <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+                New food orders placed on the website will appear here automatically in real time.
+              </p>
+            </div>
+
+            <article
+              :for={{id, order} <- @streams.orders}
+              id={id}
+              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5"
+            >
+              <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                      {order.order_code}
+                    </span>
+                    <span class={[
+                      "rounded-full px-3 py-1 text-xs font-semibold",
+                      case order.status do
+                        "ready" ->
+                          "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]"
+
+                        "preparing" ->
+                          "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
+
+                        "completed" ->
+                          "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#A89F91]"
+
+                        "cancelled" ->
+                          "bg-[#B91C1C]/15 text-[#B91C1C] dark:text-[#F87171]"
+
+                        _ ->
+                          "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
+                      end
+                    ]}>
+                      {Orders.status_label(order.status)}
+                    </span>
+                    <span class={[
+                      "rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em]",
+                      if(order.payment_status == "paid",
+                        do: "bg-[#15803D]/15 text-[#166534] dark:text-[#86EFAC]",
+                        else: "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#C7BEB1]"
+                      )
+                    ]}>
+                      {Orders.payment_method_label(order.payment_method)} &middot; {String.replace(
+                        order.payment_status,
+                        "_",
+                        " "
+                      )}
+                    </span>
+                  </div>
+
+                  <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+                    <strong class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {order.customer_name}
+                    </strong>
+                    &middot; {order.payment_phone || order.customer_phone} &middot; {order.customer_email}
+                  </p>
+                  <p class="text-xs text-[#78716C] dark:text-[#A89F91]">
+                    <span class="uppercase font-semibold">{order.fulfillment_type}</span>
+                    &middot; Scheduled: {order.pickup_time}
+                    <%= if order.delivery_address do %>
+                      &middot; Address: {order.delivery_address}
+                    <% end %>
+                    <%= if order.payment_reference do %>
+                      &middot; Ref: <span class="font-mono">{order.payment_reference}</span>
+                    <% end %>
+                  </p>
+                </div>
+
+                <div class="text-left md:text-right shrink-0">
+                  <p class="font-editorial text-2xl font-semibold text-[#B84A27] dark:text-[#E07A53]">
+                    {Menu.format_currency(order.total_cents)}
+                  </p>
+                  <p
+                    :if={order.client_notified_at}
+                    class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#4D5E47] dark:text-[#8FB085]"
+                  >
+                    <.icon name="hero-bell-alert-micro" class="size-3.5" />
+                    <span>
+                      Client notified at {Calendar.strftime(order.client_notified_at, "%H:%M UTC")}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              <%!-- Ordered Dishes --%>
+              <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] p-4">
+                <ul class="space-y-1.5 text-sm">
+                  <li
+                    :for={item <- order.items}
+                    class="flex items-center justify-between text-[#292524] dark:text-[#E7DFD3]"
+                  >
+                    <span>
+                      <strong class="font-semibold">{item.quantity}&times;</strong> {item.item_name}
+                    </span>
+                    <span class="text-[#78716C]">
+                      {Menu.format_currency(item.unit_price_cents * item.quantity)}
+                    </span>
+                  </li>
+                </ul>
+                <p
+                  :if={order.notes && order.notes != ""}
+                  class="mt-3 pt-2.5 border-t border-[#E7DFD3] dark:border-[#26201B] text-xs text-[#B84A27] dark:text-[#E07A53]"
+                >
+                  Kitchen Note: {order.notes}
+                </p>
+              </div>
+
+              <%!-- Cancellation Reason Box (when cancelled) --%>
+              <div
+                :if={order.status == "cancelled"}
+                id={"cancelled-reason-#{order.id}"}
+                class="rounded-2xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] p-4 text-sm text-[#7F1D1D] dark:text-[#FECACA] space-y-1"
+              >
+                <p class="text-xs font-bold uppercase tracking-[0.14em]">
+                  Order Cancelled &mdash; Reason Sent to Client
+                </p>
+                <p>{order.cancellation_reason}</p>
+              </div>
+
+              <%!-- Action Buttons: Prepare, Notify Client Food is Ready, Cancel, Delete, WhatsApp/Call --%>
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  :if={order.status in ["awaiting_payment", "received"]}
+                  type="button"
+                  id={"prepare-order-#{order.id}"}
+                  phx-click="set_order_status"
+                  phx-value-id={order.id}
+                  phx-value-status="preparing"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors cursor-pointer"
+                >
+                  <.icon name="hero-fire-micro" class="size-4 text-[#B84A27]" />
+                  <span>Start Preparing</span>
+                </button>
+
+                <button
+                  :if={order.status not in ["completed", "cancelled"]}
+                  type="button"
+                  id={"notify-ready-#{order.id}"}
+                  phx-click="notify_order_ready"
+                  phx-value-id={order.id}
+                  class="inline-flex items-center gap-1.5 rounded-full bg-[#4D5E47] hover:bg-[#3E4D39] px-5 py-2 text-xs font-semibold text-[#FAF7F2] shadow-xs transition-colors cursor-pointer"
+                >
+                  <.icon name="hero-bell-alert-micro" class="size-4" />
+                  <span>
+                    {if order.status == "ready",
+                      do: "Resend Food Ready Alert",
+                      else: "Food is Ready — Notify Client"}
+                  </span>
+                </button>
+
+                <button
+                  :if={order.status == "ready"}
+                  type="button"
+                  id={"complete-order-#{order.id}"}
+                  phx-click="set_order_status"
+                  phx-value-id={order.id}
+                  phx-value-status="completed"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-4 py-2 text-xs font-semibold text-[#FAF7F2] hover:bg-[#B84A27] transition-colors cursor-pointer"
+                >
+                  <.icon name="hero-check-micro" class="size-4" />
+                  <span>Mark Picked Up / Delivered</span>
+                </button>
+
+                <button
+                  :if={order.status not in ["completed", "cancelled"]}
+                  type="button"
+                  id={"open-cancel-order-#{order.id}"}
+                  phx-click="open_cancel_order"
+                  phx-value-id={order.id}
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#C83E37]/40 bg-[#FDF4F2] dark:bg-[#241413] px-4 py-2 text-xs font-semibold text-[#B91C1C] dark:text-[#F87171] hover:bg-[#B91C1C] hover:text-white transition-colors cursor-pointer"
+                >
+                  <.icon name="hero-x-circle-micro" class="size-4" />
+                  <span>Cancel Order</span>
+                </button>
+
+                <a
+                  href={Notifier.whatsapp_ready_url(order)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/30 bg-[#15803D]/10 px-4 py-2 text-xs font-semibold text-[#166534] dark:text-[#86EFAC] hover:bg-[#15803D]/20 transition-colors"
+                >
+                  <.icon name="hero-chat-bubble-left-ellipsis-micro" class="size-4" />
+                  <span>WhatsApp Client</span>
+                </a>
+
+                <a
+                  href={"tel:#{order.payment_phone || order.customer_phone}"}
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+                >
+                  <.icon name="hero-phone-micro" class="size-4" />
+                  <span>Call</span>
+                </a>
+
+                <button
+                  type="button"
+                  id={"delete-order-#{order.id}"}
+                  phx-click="request_delete_order"
+                  phx-value-id={order.id}
+                  class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#DDD3C5] dark:border-[#342C26] px-3.5 py-2 text-xs font-medium text-[#78716C] hover:border-[#B91C1C] hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors cursor-pointer"
+                >
+                  <.icon name="hero-trash-micro" class="size-4" />
+                  <span>Delete</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <%!-- Cancel Order with Reason Modal --%>
+          <div
+            :if={@cancelling_order}
+            id="cancel-order-modal"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4"
+          >
+            <div
+              class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
+              phx-click="close_cancel_order"
+            />
+            <div class="relative z-10 w-full max-w-lg rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-5">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B91C1C] dark:text-[#F87171]">
+                    Cancel Order &amp; Notify Client
+                  </p>
+                  <h3 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
+                    {@cancelling_order.order_code} &middot; {@cancelling_order.customer_name}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  phx-click="close_cancel_order"
+                  aria-label="Close cancel modal"
+                  class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                >
+                  <.icon name="hero-x-mark" class="size-5" />
+                </button>
+              </div>
+
+              <p class="text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+                Tell
+                <strong class="text-[#1C1917] dark:text-[#F5EFE6]">{@cancelling_order.customer_name}</strong>
+                why this order is being cancelled. They will immediately see this reason on their
+                live order tracker and receive a cancellation email.
+              </p>
+
+              <%!-- Quick Preset Reasons --%>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  :for={preset <- @quick_cancel_reasons}
+                  type="button"
+                  phx-click="pick_cancel_reason"
+                  phx-value-reason={preset}
+                  class="rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-3 py-1.5 text-xs text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B91C1C] hover:text-[#B91C1C] transition-colors cursor-pointer"
+                >
+                  {preset}
+                </button>
+              </div>
+
+              <div
+                :if={@cancel_error}
+                class="rounded-xl border border-[#E5B8B0] bg-[#FDF4F2] p-3 text-xs text-[#7F1D1D]"
+              >
+                {@cancel_error}
+              </div>
+
+              <form id="cancel-order-form" phx-submit="submit_cancel_order" class="space-y-4">
+                <div>
+                  <label
+                    for="cancel-reason-input"
+                    class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91] mb-1.5"
+                  >
+                    Reason for Cancellation
+                  </label>
+                  <textarea
+                    id="cancel-reason-input"
+                    name="reason"
+                    rows="3"
+                    required
+                    placeholder="Explain clearly to the client why their order has been cancelled..."
+                    class="w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B91C1C] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6]"
+                  >{@cancel_reason}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    phx-click="close_cancel_order"
+                    class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                  >
+                    Keep Order
+                  </button>
+                  <button
+                    type="submit"
+                    id="confirm-cancel-order-btn"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-sm cursor-pointer"
+                  >
+                    <.icon name="hero-x-circle-micro" class="size-4" />
+                    <span>Cancel Order &amp; Notify Client</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <%!-- SweetAlert-Style "Are You Sure?" Confirmation Dialog --%>
+          <div
+            :if={@sweet_alert}
+            id="sweet-alert-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          >
+            <div
+              class="fixed inset-0 bg-[#120E0B]/70 backdrop-blur-xs"
+              phx-click="dismiss_sweet_alert"
+            />
+            <div class="relative z-10 w-full max-w-sm rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-7 sm:p-8 text-center shadow-2xl space-y-5 animate-fade-up">
+              <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#F59E0B]/15 ring-8 ring-[#F59E0B]/10">
+                <.icon
+                  name="hero-exclamation-triangle"
+                  class="size-10 text-[#D97706] dark:text-[#FBBF24]"
+                />
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="font-editorial text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@sweet_alert.title}
+                </h3>
+                <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+                  {@sweet_alert.message}
+                </p>
+              </div>
+
+              <div
+                :if={@sweet_alert.reason}
+                class="rounded-2xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] px-4 py-3 text-xs font-medium text-[#7F1D1D] dark:text-[#FECACA]"
+              >
+                &ldquo;{@sweet_alert.reason}&rdquo;
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+                <button
+                  type="button"
+                  id="sweet-alert-cancel-btn"
+                  phx-click="dismiss_sweet_alert"
+                  class="w-full sm:w-auto rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#26201B] transition-colors cursor-pointer"
+                >
+                  {@sweet_alert.cancel_label}
+                </button>
+                <button
+                  type="button"
+                  id="sweet-alert-confirm-btn"
+                  phx-click="confirm_sweet_alert"
+                  class="w-full sm:w-auto rounded-full bg-[#DC2626] hover:bg-[#B91C1C] px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all cursor-pointer"
+                >
+                  {@sweet_alert.confirm_label}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% @active_tab == :menu -> %>
+        <div id="admin-menu-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <%!-- Add New Dish + Image Upload Form --%>
+          <div class="lg:col-span-5 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                Add to Menu
+              </p>
+              <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                New Dish with Photo
+              </h2>
+            </div>
+
+            <div
+              :if={@dish_errors != []}
+              class="rounded-xl border border-[#E5B8B0] bg-[#FDF4F2] p-3 text-xs text-[#7F1D1D] space-y-1"
+            >
+              <p :for={err <- @dish_errors}>{err}</p>
+            </div>
+
+            <.form
+              for={@dish_form}
+              id="new-dish-form"
+              phx-change="validate_dish"
+              phx-submit="save_dish"
+              class="space-y-3"
+            >
+              <.input
+                field={@dish_form[:name]}
+                type="text"
+                label="Dish Name"
+                placeholder="Grilled Zambezi Bream"
+                required
+              />
+
+              <div class="grid grid-cols-2 gap-3">
+                <.input
+                  field={@dish_form[:category]}
+                  type="select"
+                  label="Category"
+                  options={[
+                    {"Small Plates", "starters"},
+                    {"Wood-Fired Hearth", "wood_fired"},
+                    {"Seasonal Mains", "mains"},
+                    {"Sweets", "desserts"},
+                    {"Cellar & Elixirs", "drinks"}
+                  ]}
+                />
+                <.input
+                  field={@dish_form[:price_zmw]}
+                  type="number"
+                  label="Price (ZMW)"
+                  step="0.50"
+                  min="1"
+                  required
+                />
+              </div>
+
+              <.input
+                field={@dish_form[:description]}
+                type="textarea"
+                label="Description"
+                rows="3"
+                placeholder="Char-grilled whole bream with lemon herb butter and roasted baby potatoes..."
+                required
+              />
+
+              <div class="grid grid-cols-2 gap-3">
+                <.input
+                  field={@dish_form[:prep_time_minutes]}
+                  type="number"
+                  label="Prep Time (min)"
+                  min="1"
+                />
+                <.input
+                  field={@dish_form[:dietary_tags]}
+                  type="text"
+                  label="Tags (comma-separated)"
+                  placeholder="signature, gluten-free"
+                />
+              </div>
+
+              <.input
+                field={@dish_form[:featured]}
+                type="checkbox"
+                label="Feature on Homepage"
+              />
+
+              <%!-- LiveView File Upload Dropzone --%>
+              <div class="space-y-2 pt-1">
+                <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
+                  Upload Dish Image
+                </span>
+                <label
+                  phx-drop-target={@uploads.dish_image.ref}
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
+                >
+                  <.icon name="hero-photo" class="size-7 text-[#B84A27] dark:text-[#E07A53] mb-2" />
+                  <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    Click to choose or drop dish photo
+                  </span>
+                  <span class="text-[11px] text-[#78716C] mt-0.5">
+                    JPG, PNG, WebP, GIF (max 15 MB)
+                  </span>
+                  <.live_file_input upload={@uploads.dish_image} class="sr-only" />
+                </label>
+
+                <div
+                  :for={entry <- @uploads.dish_image.entries}
+                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] dark:border-[#2E2722] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                >
+                  <div class="flex items-center gap-3">
+                    <.live_img_preview
+                      entry={entry}
+                      class="h-14 w-14 rounded-lg object-cover shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <p class="truncate text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                        {entry.client_name}
+                      </p>
+                      <p class="text-[11px] text-[#4D5E47] dark:text-[#8FB085] font-medium">
+                        {if entry.progress == 100,
+                          do: "Ready · 100%",
+                          else: "Uploading #{entry.progress}%"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      phx-click="cancel_upload"
+                      phx-value-ref={entry.ref}
+                      phx-value-upload="dish_image"
+                      class="text-xs text-[#B91C1C] hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p
+                    :for={err <- upload_errors(@uploads.dish_image, entry)}
+                    class="text-xs text-[#B91C1C]"
+                  >
+                    {upload_error_to_string(err)}
+                  </p>
+                </div>
+
+                <p
+                  :for={err <- upload_errors(@uploads.dish_image)}
+                  class="text-xs text-[#B91C1C]"
+                >
+                  {upload_error_to_string(err)}
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                id="save-new-dish-btn"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+              >
+                <.icon name="hero-plus-circle-micro" class="size-4" />
+                <span>Add Dish to Menu</span>
+              </button>
+            </.form>
+          </div>
+
+          <%!-- Existing Menu Dishes & Replace Photo --%>
+          <div class="lg:col-span-7 space-y-5">
+            <%!-- Edit Dish & Price Centered Modal --%>
+            <div
+              :if={@editing_dish && @edit_dish_form}
+              id="edit-dish-panel"
+              class="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <div
+                class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
+                phx-click="cancel_edit_dish"
+              />
+              <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
+                      Edit Dish &amp; Price
+                    </p>
+                    <h3 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {@editing_dish.name}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    phx-click="cancel_edit_dish"
+                    aria-label="Close edit dish modal"
+                    class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                  >
+                    <.icon name="hero-x-mark" class="size-5" />
+                  </button>
+                </div>
+
+                <div
+                  :if={@edit_dish_errors != []}
+                  class="rounded-xl border border-[#E5B8B0] bg-[#FDF4F2] p-3 text-xs text-[#7F1D1D] space-y-1"
+                >
+                  <p :for={err <- @edit_dish_errors}>{err}</p>
+                </div>
+
+                <.form
+                  for={@edit_dish_form}
+                  id="edit-dish-form"
+                  phx-submit="save_edit_dish"
+                  class="space-y-3"
+                >
+                  <.input field={@edit_dish_form[:name]} type="text" label="Dish Name" required />
+                  <div class="grid grid-cols-2 gap-3">
+                    <.input
+                      field={@edit_dish_form[:category]}
+                      type="select"
+                      label="Category"
+                      options={[
+                        {"Small Plates", "starters"},
+                        {"Wood-Fired Hearth", "wood_fired"},
+                        {"Seasonal Mains", "mains"},
+                        {"Sweets", "desserts"},
+                        {"Cellar & Elixirs", "drinks"}
+                      ]}
+                    />
+                    <.input
+                      field={@edit_dish_form[:price_zmw]}
+                      type="number"
+                      label="Price (ZMW)"
+                      step="0.50"
+                      min="1"
+                      required
+                    />
+                  </div>
+                  <.input
+                    field={@edit_dish_form[:description]}
+                    type="textarea"
+                    label="Description"
+                    rows="3"
+                    required
+                  />
+                  <div class="grid grid-cols-2 gap-3">
+                    <.input
+                      field={@edit_dish_form[:prep_time_minutes]}
+                      type="number"
+                      label="Prep Time (min)"
+                      min="1"
+                    />
+                    <.input
+                      field={@edit_dish_form[:dietary_tags]}
+                      type="text"
+                      label="Tags (comma-separated)"
+                    />
+                  </div>
+                  <div class="flex items-center justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      phx-click="cancel_edit_dish"
+                      class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      id="save-edit-dish-btn"
+                      class="rounded-full bg-[#B84A27] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] hover:bg-[#9A3B1E] cursor-pointer"
+                    >
+                      Save Dish Changes
+                    </button>
+                  </div>
+                </.form>
+              </div>
+            </div>
+
+            <%!-- Replace Photo Centered Modal for selected dish --%>
+            <div
+              :if={@editing_photo_item}
+              id="replace-dish-photo-panel"
+              class="fixed inset-0 z-50 flex items-center justify-center p-4"
+            >
+              <div
+                class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
+                phx-click="cancel_photo_replace"
+              />
+              <div class="relative z-10 w-full max-w-md rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-5">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-3">
+                    <img
+                      src={@editing_photo_item.image_path || ~p"/images/dish-woodfired.jpg"}
+                      alt={@editing_photo_item.name}
+                      class="h-14 w-16 rounded-xl object-cover border border-[#E7DFD3] dark:border-[#2E2722]"
+                    />
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
+                        Upload Dish Photo
+                      </p>
+                      <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                        {@editing_photo_item.name}
+                      </h3>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    phx-click="cancel_photo_replace"
+                    aria-label="Close photo upload modal"
+                    class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                  >
+                    <.icon name="hero-x-mark" class="size-5" />
+                  </button>
+                </div>
+
+                <form
+                  id="replace-dish-photo-form"
+                  phx-change="validate_replace_photo"
+                  phx-submit="save_replace_photo"
+                  class="space-y-4"
+                >
+                  <label
+                    phx-drop-target={@uploads.replace_dish_image.ref}
+                    class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B84A27]/40 bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-8 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
+                  >
+                    <.icon
+                      name="hero-arrow-up-tray"
+                      class="size-8 text-[#B84A27] dark:text-[#E07A53] mb-2"
+                    />
+                    <span class="text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      Click here to choose a photo
+                    </span>
+                    <span class="text-xs text-[#78716C] mt-1">
+                      or drag &amp; drop &middot; JPG, PNG, WebP, GIF (max 15 MB)
+                    </span>
+                    <.live_file_input upload={@uploads.replace_dish_image} class="sr-only" />
+                  </label>
+
+                  <div
+                    :for={entry <- @uploads.replace_dish_image.entries}
+                    class="space-y-1.5 rounded-xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2] dark:bg-[#14110F] p-3"
+                  >
+                    <div class="flex items-center gap-3">
+                      <.live_img_preview
+                        entry={entry}
+                        class="h-16 w-16 rounded-lg object-cover shrink-0"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <p class="truncate text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                          {entry.client_name}
+                        </p>
+                        <p class="text-[11px] text-[#4D5E47] dark:text-[#8FB085] font-medium">
+                          {if entry.progress == 100,
+                            do: "Uploaded · Ready to save",
+                            else: "Uploading #{entry.progress}%"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        phx-click="cancel_upload"
+                        phx-value-ref={entry.ref}
+                        phx-value-upload="replace_dish_image"
+                        class="text-xs text-[#B91C1C] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <p
+                      :for={err <- upload_errors(@uploads.replace_dish_image, entry)}
+                      class="text-xs text-[#B91C1C]"
+                    >
+                      {upload_error_to_string(err)}
+                    </p>
+                  </div>
+
+                  <p
+                    :for={err <- upload_errors(@uploads.replace_dish_image)}
+                    class="text-xs text-[#B91C1C]"
+                  >
+                    {upload_error_to_string(err)}
+                  </p>
+
+                  <div class="flex items-center justify-end gap-3 pt-1">
+                    <button
+                      type="button"
+                      phx-click="cancel_photo_replace"
+                      class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      id="save-replace-photo-btn"
+                      class="rounded-full bg-[#B84A27] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+                    >
+                      Save New Dish Photo
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <div id="admin-menu-list" phx-update="stream" class="space-y-3">
+              <div
+                id="admin-menu-empty"
+                class="hidden only:block rounded-2xl border border-dashed p-10 text-center text-sm text-[#78716C]"
+              >
+                No menu dishes yet. Add your first dish on the left.
+              </div>
+
+              <div
+                :for={{id, item} <- @streams.menu_items}
+                id={id}
+                class="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4"
+              >
+                <img
+                  src={item.image_path || ~p"/images/dish-woodfired.jpg"}
+                  alt={item.name}
+                  class="h-20 w-24 rounded-xl object-cover shrink-0 bg-[#EFE8DC]"
+                />
+                <div class="flex-1 min-w-0 space-y-1">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6] truncate">
+                      {item.name}
+                    </h3>
+                    <span class="shrink-0 text-sm font-semibold text-[#B84A27] dark:text-[#E07A53]">
+                      {Menu.format_price(item.price_cents)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-[#78716C] line-clamp-1">{item.description}</p>
+
+                  <%!-- Inline Quick Price Editor (ZMW) --%>
+                  <form
+                    id={"quick-price-form-#{item.id}"}
+                    phx-submit="update_dish_price"
+                    class="flex flex-wrap items-center gap-2 pt-1.5"
+                  >
+                    <input type="hidden" name="item_id" value={item.id} />
+                    <label
+                      for={"price-input-#{item.id}"}
+                      class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#78716C]"
+                    >
+                      Set Price (ZMW):
+                    </label>
+                    <input
+                      id={"price-input-#{item.id}"}
+                      type="number"
+                      name="price_zmw"
+                      value={Menu.price_input_value(item.price_cents)}
+                      step="0.50"
+                      min="1"
+                      required
+                      class="w-28 rounded-lg border border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-2.5 py-1 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] focus:border-[#B84A27] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      id={"save-price-#{item.id}"}
+                      class="rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-3 py-1 text-[11px] font-semibold text-[#FAF7F2] hover:bg-[#B84A27] transition-colors cursor-pointer"
+                    >
+                      Save Price
+                    </button>
+                  </form>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1.5">
+                    <button
+                      type="button"
+                      id={"edit-dish-#{item.id}"}
+                      phx-click="open_edit_dish"
+                      phx-value-id={item.id}
+                      class="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] dark:bg-[#26201B] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <.icon name="hero-pencil-square-micro" class="size-3.5" />
+                      <span>Edit Dish</span>
+                    </button>
+                    <button
+                      type="button"
+                      id={"select-dish-photo-#{item.id}"}
+                      phx-click="open_photo_replace"
+                      phx-value-id={item.id}
+                      class="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] dark:bg-[#26201B] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <.icon name="hero-photo-micro" class="size-3.5" />
+                      <span>Upload Photo</span>
+                    </button>
+                    <button
+                      type="button"
+                      phx-click="toggle_dish_featured"
+                      phx-value-id={item.id}
+                      class={[
+                        "rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer",
+                        if(item.featured,
+                          do: "bg-[#B84A27]/15 text-[#B84A27] dark:text-[#E07A53]",
+                          else: "border border-[#DDD3C5] dark:border-[#342C26] text-[#78716C]"
+                        )
+                      ]}
+                    >
+                      {if item.featured, do: "Featured", else: "Not Featured"}
+                    </button>
+                    <button
+                      type="button"
+                      phx-click="toggle_dish_available"
+                      phx-value-id={item.id}
+                      class={[
+                        "rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer",
+                        if(item.available,
+                          do: "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]",
+                          else: "bg-[#B91C1C]/15 text-[#B91C1C]"
+                        )
+                      ]}
+                    >
+                      {if item.available, do: "Visible on Menu", else: "Hidden"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% @active_tab == :gallery -> %>
+        <div id="admin-gallery-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <%!-- Upload Website Hero / Gallery Image Form --%>
+          <div class="lg:col-span-5 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                Home Page Carousel &amp; Gallery
+              </p>
+              <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                Upload Carousel Images
+              </h2>
+              <p class="mt-1 text-xs text-[#57534E] dark:text-[#A89F91]">
+                Upload up to 6 photos at once for the main Home Page Carousel (or choose Photo
+                Gallery). Your uploaded carousel slides immediately replace the default slides on the
+                home page.
+              </p>
+            </div>
+
+            <.form
+              for={@site_image_form}
+              id="site-image-form"
+              phx-change="validate_site_image"
+              phx-submit="save_site_image"
+              class="space-y-3"
+            >
+              <.input
+                field={@site_image_form[:title]}
+                type="text"
+                label="Slide Headline / Title"
+                placeholder="Welcome to Melprichi Restaurant"
+                required
+              />
+              <.input
+                field={@site_image_form[:slot]}
+                type="select"
+                label="Display Location on Website"
+                options={[
+                  {"Home Page Carousel Slide", "carousel"},
+                  {"Website Photo Gallery", "gallery"}
+                ]}
+              />
+              <.input
+                field={@site_image_form[:caption]}
+                type="textarea"
+                label="Slide Caption (Optional)"
+                rows="2"
+                placeholder="Wood-fired dishes, warm hospitality, and Mobile Money ordering..."
+              />
+
+              <div class="space-y-2 pt-1">
+                <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
+                  Carousel Image File(s) — up to 6 photos at once
+                </span>
+                <label
+                  phx-drop-target={@uploads.site_image.ref}
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27]"
+                >
+                  <.icon name="hero-cloud-arrow-up" class="size-7 text-[#B84A27] mb-2" />
+                  <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    Click to select or drag carousel photo(s) here
+                  </span>
+                  <span class="text-[11px] text-[#78716C] mt-0.5">
+                    JPG, PNG, WebP, GIF (max 15 MB each, up to 6 files)
+                  </span>
+                  <.live_file_input upload={@uploads.site_image} class="sr-only" />
+                </label>
+
+                <div
+                  :for={entry <- @uploads.site_image.entries}
+                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                >
+                  <div class="flex items-center gap-3">
+                    <.live_img_preview
+                      entry={entry}
+                      class="h-14 w-14 rounded-lg object-cover shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <p class="truncate text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                        {entry.client_name}
+                      </p>
+                      <p class="text-[11px] text-[#4D5E47] dark:text-[#8FB085] font-medium">
+                        {if entry.progress == 100,
+                          do: "Ready · 100%",
+                          else: "Uploading #{entry.progress}%"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      phx-click="cancel_upload"
+                      phx-value-ref={entry.ref}
+                      phx-value-upload="site_image"
+                      class="text-xs text-[#B91C1C] cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p
+                    :for={err <- upload_errors(@uploads.site_image, entry)}
+                    class="text-xs text-[#B91C1C]"
+                  >
+                    {upload_error_to_string(err)}
+                  </p>
+                </div>
+
+                <p
+                  :for={err <- upload_errors(@uploads.site_image)}
+                  class="text-xs text-[#B91C1C]"
+                >
+                  {upload_error_to_string(err)}
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                id="upload-site-image-btn"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+              >
+                <.icon name="hero-arrow-up-tray-micro" class="size-4" />
+                <span>Publish Image to Website</span>
+              </button>
+            </.form>
+          </div>
+
+          <%!-- Uploaded Website Images Grid --%>
+          <div class="lg:col-span-7">
+            <div
+              id="admin-site-images-grid"
+              phx-update="stream"
+              class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            >
+              <div
+                id="admin-site-images-empty"
+                class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center space-y-2"
+              >
+                <.icon name="hero-photo" class="size-8 text-[#78716C]" />
+                <p class="font-editorial text-lg text-[#1C1917] dark:text-[#F5EFE6]">
+                  No custom website photos uploaded yet
+                </p>
+                <p class="text-xs text-[#78716C] max-w-xs">
+                  Upload photos on the left to replace the homepage hero banner or showcase dishes
+                  and dining room moments in the website gallery.
+                </p>
+              </div>
+
+              <article
+                :for={{id, img} <- @streams.site_images}
+                id={id}
+                class="overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815]"
+              >
+                <div class="relative aspect-[4/3] bg-[#EFE8DC]">
+                  <img src={img.image_path} alt={img.title} class="h-full w-full object-cover" />
+                  <span class="absolute top-2.5 left-2.5 rounded-full bg-[#1C1917]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF7F2]">
+                    {case img.slot do
+                      "carousel" -> "Carousel Slide"
+                      "hero" -> "Carousel Slide"
+                      _ -> "Gallery"
+                    end}
+                  </span>
+                </div>
+                <div class="p-4 flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h3 class="font-editorial text-base font-medium text-[#1C1917] dark:text-[#F5EFE6] truncate">
+                      {img.title}
+                    </h3>
+                    <p :if={img.caption} class="text-xs text-[#78716C] line-clamp-2 mt-0.5">
+                      {img.caption}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    id={"delete-site-image-#{img.id}"}
+                    phx-click="delete_site_image"
+                    phx-value-id={img.id}
+                    class="text-xs font-medium text-[#B91C1C] hover:underline shrink-0 cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      <% @active_tab == :visitors -> %>
+        <div id="admin-visitors-panel" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                People Who Viewed Site
+              </p>
+              <p
+                id="visitors-unique-count"
+                class="font-editorial text-4xl font-semibold text-[#B84A27] dark:text-[#E07A53] mt-2"
+              >
+                {@visitor_stats.unique_visitors}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">Unique visitors all-time</p>
+            </div>
+
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Total Website Views
+              </p>
+              <p
+                id="visitors-total-views"
+                class="font-editorial text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-2"
+              >
+                {@visitor_stats.total_views}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">Total pages viewed</p>
+            </div>
+
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
+                Visitors Today
+              </p>
+              <p class="font-editorial text-4xl font-semibold text-[#4D5E47] dark:text-[#8FB085] mt-2">
+                {@visitor_stats.today_visitors}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">People who visited today</p>
+            </div>
+
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Page Views Today
+              </p>
+              <p class="font-editorial text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-2">
+                {@visitor_stats.today_views}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">Live updates enabled</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                Traffic Breakdown
+              </p>
+              <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                Most Visited Pages
+              </h2>
+            </div>
+
+            <div
+              :if={@visitor_stats.by_page == []}
+              class="rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-8 text-center text-sm text-[#78716C]"
+            >
+              No page views recorded yet. Visits to Home, Menu, Reservations, and Story will appear
+              here in real time.
+            </div>
+
+            <div :if={@visitor_stats.by_page != []} class="space-y-4">
+              <div :for={row <- @visitor_stats.by_page} class="space-y-1.5">
+                <div class="flex items-center justify-between text-sm">
+                  <div>
+                    <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">{row.label}</span>
+                    <span class="ml-2 font-mono text-xs text-[#78716C]">{row.path}</span>
+                  </div>
+                  <div class="text-xs text-[#57534E] dark:text-[#A89F91]">
+                    <strong class="text-[#1C1917] dark:text-[#F5EFE6]">{row.visitors}</strong>
+                    {if row.visitors == 1, do: "person", else: "people"} &middot;
+                    <strong class="text-[#1C1917] dark:text-[#F5EFE6]">{row.views}</strong>
+                    views
+                  </div>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] dark:bg-[#26201B]">
+                  <div
+                    class="h-full rounded-full bg-[#B84A27] dark:bg-[#C95A36]"
+                    style={"width: #{max(6, round(row.views * 100 / max(@visitor_stats.total_views, 1)))}%"}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% @active_tab == :customers -> %>
+        <div id="admin-customers-panel" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Total Registered People
+              </p>
+              <p
+                id="customers-total-count"
+                class="font-editorial text-4xl font-semibold text-[#B84A27] dark:text-[#E07A53] mt-2"
+              >
+                {@customer_stats.total_count}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">All registered customer accounts</p>
+            </div>
+
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
+                Registered Today
+              </p>
+              <p class="font-editorial text-4xl font-semibold text-[#4D5E47] dark:text-[#8FB085] mt-2">
+                {@customer_stats.today_count}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">New sign-ups today</p>
+            </div>
+
+            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+              <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
+                Ordering Customers
+              </p>
+              <p class="font-editorial text-4xl font-semibold text-[#1C1917] dark:text-[#F5EFE6] mt-2">
+                {@customer_stats.with_orders_count}
+              </p>
+              <p class="text-xs text-[#78716C] mt-1">Accounts with at least 1 food order</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                Customer Directory
+              </p>
+              <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                Registered People
+              </h2>
+            </div>
+
+            <div
+              :if={@customer_stats.users == []}
+              class="rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-10 text-center text-sm text-[#78716C]"
+            >
+              No registered customers yet. New sign-ups from /register will appear here live.
+            </div>
+
+            <div :if={@customer_stats.users != []} class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead>
+                  <tr class="border-b border-[#EFE8DC] dark:border-[#2A231E] text-xs uppercase tracking-[0.14em] text-[#78716C]">
+                    <th class="py-3 pr-4">Name</th>
+                    <th class="py-3 pr-4">Email</th>
+                    <th class="py-3 pr-4">Mobile Number</th>
+                    <th class="py-3 pr-4">Orders</th>
+                    <th class="py-3 pr-4">Total Spent</th>
+                    <th class="py-3">Registered On</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#F0E9DE] dark:divide-[#26201B]">
+                  <tr :for={u <- @customer_stats.users} id={"registered-user-#{u.id}"}>
+                    <td class="py-3.5 pr-4 font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      {u.name}
+                    </td>
+                    <td class="py-3.5 pr-4 text-[#57534E] dark:text-[#A89F91]">{u.email}</td>
+                    <td class="py-3.5 pr-4">
+                      <a
+                        href={"tel:#{u.phone}"}
+                        class="font-medium text-[#B84A27] dark:text-[#E07A53] hover:underline"
+                      >
+                        {u.phone}
+                      </a>
+                    </td>
+                    <td class="py-3.5 pr-4 font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                      {u.orders_count}
+                    </td>
+                    <td class="py-3.5 pr-4 font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                      {Menu.format_currency(u.total_spent_cents)}
+                    </td>
+                    <td class="py-3.5 text-xs text-[#78716C]">
+                      {Calendar.strftime(u.inserted_at, "%b %d, %Y · %H:%M")}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% @active_tab == :story -> %>
+        <div id="admin-story-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-8 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                  Customize About Page
+                </p>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                  Write Your Restaurant Story
+                </h2>
+              </div>
+
+              <.link
+                navigate={~p"/about"}
+                class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
+              >
+                <span>View Our Story Page</span>
+                <.icon name="hero-arrow-top-right-on-square-micro" class="size-3.5" />
+              </.link>
+            </div>
+
+            <.form
+              for={@story_form}
+              id="story-editor-form"
+              phx-change="validate_story"
+              phx-submit="save_story"
+              class="space-y-4"
+            >
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <.input
+                    field={@story_form[:eyebrow]}
+                    type="text"
+                    label="Section Label"
+                    placeholder="Our Story"
+                    required
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <.input
+                    field={@story_form[:headline]}
+                    type="text"
+                    label="Main Headline"
+                    placeholder="Welcome to Melprichi Restaurant..."
+                    required
+                  />
+                </div>
+              </div>
+
+              <.input
+                field={@story_form[:story_body]}
+                type="textarea"
+                label="Your Story (Leave a blank line between paragraphs)"
+                rows="7"
+                placeholder="Tell your guests how Melprichi Restaurant began, your inspiration, and what makes your kitchen special..."
+                required
+              />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <.input
+                  field={@story_form[:founder_quote]}
+                  type="textarea"
+                  label="Founder's Quote (Optional)"
+                  rows="2"
+                  placeholder="A personal note to your guests..."
+                />
+                <.input
+                  field={@story_form[:founder_name]}
+                  type="text"
+                  label="Founder / Author Name"
+                  placeholder="Chileshe, Founder of Melprichi"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <.input
+                  field={@story_form[:address]}
+                  type="textarea"
+                  label="Restaurant Address (One line per row)"
+                  rows="3"
+                  required
+                />
+                <.input
+                  field={@story_form[:opening_hours]}
+                  type="textarea"
+                  label="Opening Hours (One line per row)"
+                  rows="3"
+                  required
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <.input
+                  field={@story_form[:phone]}
+                  type="tel"
+                  label="Phone Number"
+                  placeholder="+260 97 555 0194"
+                />
+                <.input
+                  field={@story_form[:email]}
+                  type="email"
+                  label="Contact Email"
+                  placeholder="hello@melprichi.com"
+                />
+              </div>
+
+              <%!-- Optional Story Photo Upload --%>
+              <div class="space-y-2 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
+                  Upload Main Story Photo (Optional)
+                </span>
+                <label
+                  phx-drop-target={@uploads.story_image.ref}
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-5 text-center cursor-pointer hover:border-[#B84A27]"
+                >
+                  <.icon name="hero-photo" class="size-6 text-[#B84A27] mb-1.5" />
+                  <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    Click to upload a new photo for your story
+                  </span>
+                  <span class="text-[11px] text-[#78716C] mt-0.5">
+                    JPG, PNG, WebP, GIF (max 15 MB)
+                  </span>
+                  <.live_file_input upload={@uploads.story_image} class="sr-only" />
+                </label>
+
+                <div
+                  :for={entry <- @uploads.story_image.entries}
+                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                >
+                  <div class="flex items-center gap-3">
+                    <.live_img_preview
+                      entry={entry}
+                      class="h-14 w-14 rounded-lg object-cover shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <p class="truncate text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                        {entry.client_name}
+                      </p>
+                      <p class="text-[11px] text-[#4D5E47] dark:text-[#8FB085] font-medium">
+                        {if entry.progress == 100,
+                          do: "Ready · 100%",
+                          else: "Uploading #{entry.progress}%"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      phx-click="cancel_upload"
+                      phx-value-ref={entry.ref}
+                      phx-value-upload="story_image"
+                      class="text-xs text-[#B91C1C] cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p
+                    :for={err <- upload_errors(@uploads.story_image, entry)}
+                    class="text-xs text-[#B91C1C]"
+                  >
+                    {upload_error_to_string(err)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button
+                  type="submit"
+                  id="save-story-btn"
+                  class="inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-7 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+                >
+                  <.icon name="hero-check-circle-micro" class="size-4" />
+                  <span>Save Story to Website</span>
+                </button>
+              </div>
+            </.form>
+          </div>
+
+          <%!-- Current Story Preview Sidebar --%>
+          <aside class="lg:col-span-4 space-y-4">
+            <div class="overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs">
+              <img
+                src={@story.primary_image_path || ~p"/images/chef-hearth.jpg"}
+                alt="Current Story Photo"
+                class="aspect-[4/3] w-full object-cover"
+              />
+              <div class="p-5 space-y-2">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                  Live Preview
+                </p>
+                <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@story.headline}
+                </h3>
+                <p class="text-xs text-[#57534E] dark:text-[#A89F91] line-clamp-4 leading-relaxed">
+                  {@story.story_body}
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      <% @active_tab == :account -> %>
+        <div id="admin-account-panel" class="max-w-lg space-y-6">
+          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-5">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                Owner Security
+              </p>
+              <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                Change Login Password
+              </h2>
+              <p class="text-xs text-[#78716C] mt-1">
+                Signed in as {@current_admin.name} ({@current_admin.email})
+              </p>
+            </div>
+
+            <div
+              :if={@password_error}
+              class="rounded-xl border border-[#E5B8B0] bg-[#FDF4F2] p-3 text-xs text-[#7F1D1D]"
+            >
+              {@password_error}
+            </div>
+
+            <.form
+              for={@password_form}
+              id="change-password-form"
+              phx-submit="change_password"
+              class="space-y-3"
+            >
+              <.input
+                field={@password_form[:current_password]}
+                type="password"
+                label="Current Password"
+                required
+              />
+              <.input
+                field={@password_form[:new_password]}
+                type="password"
+                label="New Password (min 6 characters)"
+                required
+              />
+              <button
+                type="submit"
+                id="save-password-btn"
+                class="rounded-full bg-[#B84A27] px-6 py-2.5 text-sm font-semibold text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+              >
+                Update Password
+              </button>
+            </.form>
+          </div>
+        </div>
+      <% true -> %>
+        <div id="admin-reservations-panel" class="space-y-4">
+          <div
+            :if={@reservations == []}
+            class="rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center text-sm text-[#78716C]"
+          >
+            No table reservations yet.
+          </div>
+
+          <div
+            :for={res <- @reservations}
+            class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center gap-2.5">
+                <span class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {res.confirmation_code}
+                </span>
+                <span class={[
+                  "rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase",
+                  if(res.status == "confirmed",
+                    do: "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]",
+                    else: "bg-[#B91C1C]/15 text-[#B91C1C]"
+                  )
+                ]}>
+                  {res.status}
+                </span>
+              </div>
+              <p class="text-sm text-[#1C1917] dark:text-[#F5EFE6]">
+                {res.guest_name} &middot; {res.party_size} guests &middot; {res.guest_phone}
+              </p>
+              <p class="text-xs text-[#78716C]">
+                {Calendar.strftime(res.reservation_date, "%a, %b %d, %Y")} at {Reservations.format_time_slot(
+                  res.reservation_time
+                )} &middot; {Reservations.seating_area_label(res.seating_area)}
+              </p>
+            </div>
+          </div>
+        </div>
+    <% end %>
+  </section>
+</Layouts.app>

@@ -1,0 +1,80 @@
+<Layouts.app flash={@flash} current_nav={:home} current_user={assigns[:current_user]}>
+  <section class="mx-auto max-w-md px-4 py-14 sm:py-20 sm:px-6">
+    <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-8 shadow-lg space-y-6">
+      <div class="text-center space-y-2">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B84A27]/12 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
+          <.icon name="hero-user-plus" class="size-6" />
+        </span>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+          Melprichi Restaurant
+        </p>
+        <h1 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Create Your Account
+        </h1>
+        <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+          Register to order food with Mobile Money and privately track your own orders live.
+        </p>
+      </div>
+
+      <.form
+        for={@form}
+        id="user-register-form"
+        action={~p"/register"}
+        method="post"
+        class="space-y-3"
+      >
+        <.input
+          field={@form[:name]}
+          type="text"
+          label="Full Name"
+          placeholder="Chileshe Mwansa"
+          required
+        />
+        <.input
+          field={@form[:email]}
+          type="email"
+          label="Email Address"
+          placeholder="chileshe@example.com"
+          autocomplete="email"
+          required
+        />
+        <.input
+          field={@form[:phone]}
+          type="tel"
+          label="Mobile Number (Zambia)"
+          placeholder="097 123 4567"
+          required
+        />
+        <.input
+          field={@form[:password]}
+          type="password"
+          label="Password (min 6 characters)"
+          placeholder="Choose a password"
+          autocomplete="new-password"
+          required
+        />
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="user-register-submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+          >
+            <span>Create Account &amp; Start Ordering</span>
+            <.icon name="hero-arrow-right-micro" class="size-4" />
+          </button>
+        </div>
+      </.form>
+
+      <div class="border-t border-[#EFE8DC] dark:border-[#2A231E] pt-4 text-center text-sm text-[#57534E] dark:text-[#A89F91]">
+        Already have an account?
+        <.link
+          navigate={~p"/login"}
+          class="font-semibold text-[#B84A27] dark:text-[#E07A53] hover:underline"
+        >
+          Sign In
+        </.link>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

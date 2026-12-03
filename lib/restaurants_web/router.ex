@@ -1,6 +1,10 @@
 defmodule RestaurantsWeb.Router do
   use RestaurantsWeb, :router
 
+  import RestaurantsWeb.AdminAuth
+  import RestaurantsWeb.UserAuth
+  import RestaurantsWeb.VisitorTracker
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,6 +12,9 @@ defmodule RestaurantsWeb.Router do
     plug :put_root_layout, html: {RestaurantsWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug :fetch_current_admin
+    plug :fetch_current_user
+    plug :ensure_visitor_id
   end
 
   pipeline :api do
@@ -15,23 +22,60 @@ defmodule RestaurantsWeb.Router do
   end
 
   scope "/", RestaurantsWeb do
-    pipe_through :browser
+    pipe_through [:browser, :redirect_if_user_is_authenticated]
 
-    get "/", PageController, :home
+    get "/register", UserRegistrationController, :new
+    post "/register", UserRegistrationController, :create
+    get "/login", UserSessionController, :new
+    post "/login", UserSessionController, :create
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", RestaurantsWeb do
-  #   pipe_through :api
-  # end
+  scope "/", RestaurantsWeb do
+    pipe_through :browser
+
+    delete "/logout", UserSessionController, :delete
+
+    live_session :public,
+      on_mount: [
+        {RestaurantsWeb.UserAuth, :mount_current_user},
+        {RestaurantsWeb.VisitorTracker, :track_visit}
+      ] do
+      live "/", LandingPageLive.Index, :index
+      live "/menu", MenuLive.Index, :index
+      live "/reservations", ReservationsLive.Index, :index
+      live "/about", AboutLive.Index, :index
+    end
+
+    live_session :customer_authenticated,
+      on_mount: [
+        {RestaurantsWeb.UserAuth, :ensure_authenticated_user},
+        {RestaurantsWeb.VisitorTracker, :track_visit}
+      ] do
+      live "/track", OrderTrackerLive.Index, :index
+      live "/track/:code", OrderTrackerLive.Index, :show
+    end
+  end
+
+  scope "/admin", RestaurantsWeb do
+    pipe_through [:browser, :redirect_if_admin_is_authenticated]
+
+    get "/login", AdminSessionController, :new
+    post "/login", AdminSessionController, :create
+  end
+
+  scope "/admin", RestaurantsWeb do
+    pipe_through :browser
+
+    delete "/logout", AdminSessionController, :delete
+
+    live_session :admin_authenticated,
+      on_mount: [{RestaurantsWeb.AdminAuth, :ensure_authenticated}] do
+      live "/", AdminLive.Index, :index
+    end
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:restaurants, :dev_routes) do
-    # If you want to use the LiveDashboard in production, you should put
-    # it behind authentication and allow only admins to access it.
-    # If your application does not have an admins-only section yet,
-    # you can use Plug.BasicAuth to set up some basic authentication
-    # as long as you are also using SSL (which you should anyway).
     import Phoenix.LiveDashboard.Router
 
     scope "/dev" do

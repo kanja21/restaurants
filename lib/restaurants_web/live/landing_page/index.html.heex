@@ -1,0 +1,481 @@
+<Layouts.app flash={@flash} current_nav={:home} current_user={assigns[:current_user]}>
+  <%!-- Main Full-Bleed Hero Carousel --%>
+  <% active_slide = Enum.at(@carousel_slides, @carousel_index) %>
+  <section id="hero-section" class="relative overflow-hidden bg-[#120E0B] text-[#FAF7F2]">
+    <div id="restaurant-carousel" class="relative">
+      <%!-- Full-Bleed Active Carousel Background Image --%>
+      <div class="absolute inset-0">
+        <img
+          id="carousel-active-image"
+          src={active_slide.image_path}
+          alt={active_slide.title}
+          class="h-full w-full object-cover object-center opacity-75 transition-all duration-700"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#120E0B] via-[#120E0B]/55 to-[#120E0B]/35" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#120E0B]/85 via-[#120E0B]/45 to-transparent" />
+      </div>
+
+      <div class="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-24 lg:px-8 lg:pt-28 lg:pb-28">
+        <%!-- Top Slide Eyebrow --%>
+        <div class="mb-8">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-[#F5EFE6]/20 bg-[#1C1612]/70 px-4 py-1.5 backdrop-blur-md">
+            <span class="h-2 w-2 rounded-full bg-[#E07A53] animate-pulse" />
+            <span class="text-xs font-medium uppercase tracking-[0.2em] text-[#F5EFE6]/90">
+              {active_slide.eyebrow} &middot; Melprichi Restaurant
+            </span>
+          </div>
+        </div>
+
+        <%!-- Main Slide Headline & Actions --%>
+        <div class="max-w-2xl space-y-6 animate-fade-up">
+          <h1
+            id="carousel-active-title"
+            class="font-editorial text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06] text-[#FAF7F2]"
+          >
+            {active_slide.title}
+          </h1>
+
+          <p class="max-w-xl text-base sm:text-lg leading-relaxed text-[#E7DFD3]/95">
+            {active_slide.caption}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <.link
+              id="hero-menu-btn"
+              navigate={~p"/menu"}
+              class="inline-flex items-center gap-2.5 rounded-full bg-[#C95A36] px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#120E0B]/40 transition-all duration-200 hover:bg-[#B84A27] hover:-translate-y-0.5"
+            >
+              <span>Order Food &amp; Pay Mobile Money</span>
+              <.icon name="hero-arrow-right-micro" class="size-4" />
+            </.link>
+
+            <.link
+              id="hero-reserve-btn"
+              navigate={~p"/reservations"}
+              class="inline-flex items-center gap-2.5 rounded-full border border-[#FAF7F2]/30 bg-[#FAF7F2]/10 px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] backdrop-blur-md transition-all duration-200 hover:bg-[#FAF7F2]/20"
+            >
+              <span>Reserve Your Table</span>
+            </.link>
+          </div>
+        </div>
+
+        <%!-- Carousel Slide Dots --%>
+        <div
+          class="mt-10 flex items-center gap-2"
+          role="tablist"
+          aria-label="Carousel slide indicators"
+        >
+          <button
+            :for={{_slide, idx} <- Enum.with_index(@carousel_slides)}
+            type="button"
+            id={"carousel-dot-#{idx}"}
+            phx-click="carousel_goto"
+            phx-value-index={idx}
+            aria-label={"Go to slide #{idx + 1}"}
+            class={[
+              "h-2.5 rounded-full transition-all duration-300 cursor-pointer",
+              if(@carousel_index == idx,
+                do: "w-9 bg-[#E8A07A]",
+                else: "w-2.5 bg-[#FAF7F2]/35 hover:bg-[#FAF7F2]/70"
+              )
+            ]}
+          />
+        </div>
+
+        <%!-- Service Info & Live Visitor Counter Bar --%>
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-2xl border border-[#FAF7F2]/15 bg-[#191410]/75 p-5 backdrop-blur-md max-w-4xl">
+          <div class="flex items-center gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C95A36]/20 text-[#E8A07A]">
+              <.icon name="hero-clock" class="size-5" />
+            </span>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-[#A89F91]">Dinner Service</p>
+              <p class="text-sm font-medium text-[#FAF7F2]">Tue – Sun, from 5:00 PM</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C95A36]/20 text-[#E8A07A]">
+              <.icon name="hero-device-phone-mobile" class="size-5" />
+            </span>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-[#A89F91]">Mobile Money</p>
+              <p class="text-sm font-medium text-[#FAF7F2]">
+                MTN MoMo &middot; Airtel &middot; Zamtel
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C95A36]/20 text-[#E8A07A]">
+              <.icon name="hero-sparkles" class="size-5" />
+            </span>
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-[#A89F91]">
+                Chef&rsquo;s Counter
+              </p>
+              <p class="text-sm font-medium text-[#FAF7F2]">5-Course Hearth Tasting</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Quick Reservation Strip --%>
+  <section
+    id="quick-reserve-section"
+    class="relative z-10 -mt-8 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8"
+  >
+    <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xl shadow-[#1C1917]/5 dark:shadow-black/40">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="lg:max-w-xs">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+            Find a Table
+          </p>
+          <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            Join us for dinner tonight
+          </h2>
+        </div>
+
+        <.form
+          for={@quick_form}
+          id="quick-reserve-form"
+          phx-submit="quick_reserve"
+          class="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+        >
+          <div>
+            <.input
+              field={@quick_form[:date]}
+              type="date"
+              label="Date"
+              min={Date.utc_today() |> Date.to_iso8601()}
+            />
+          </div>
+          <div>
+            <.input
+              field={@quick_form[:party_size]}
+              type="select"
+              label="Guests"
+              options={
+                Enum.map(1..10, fn n ->
+                  {"#{n} #{if n == 1, do: "Guest", else: "Guests"}", "#{n}"}
+                end)
+              }
+            />
+          </div>
+          <div>
+            <.input
+              field={@quick_form[:time]}
+              type="select"
+              label="Time"
+              options={
+                Enum.map(@time_slots, fn slot -> {Reservations.format_time_slot(slot), slot} end)
+              }
+            />
+          </div>
+          <div class="mb-3">
+            <button
+              type="submit"
+              id="quick-reserve-submit"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1C1917] dark:bg-[#C95A36] px-5 py-2.5 text-sm font-medium text-[#FAF7F2] transition-all hover:bg-[#B84A27] dark:hover:bg-[#B84A27] cursor-pointer"
+            >
+              <span>Check Table</span>
+              <.icon name="hero-arrow-right-micro" class="size-4" />
+            </button>
+          </div>
+        </.form>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Three Culinary Pillars --%>
+  <section id="philosophy-section" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+      <div class="space-y-3">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#B84A27]/10 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
+          <.icon name="hero-fire" class="size-5" />
+        </span>
+        <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Live White-Oak Hearth
+        </h3>
+        <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          Every service starts hours before doors open, burning seasoned Oregon white oak down to
+          deep aromatic coals that kiss our seafood, breads, and seasonal vegetables.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4D5E47]/15 text-[#4D5E47] dark:bg-[#8FB085]/15 dark:text-[#8FB085]">
+          <.icon name="hero-sun" class="size-5" />
+        </span>
+        <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Micro-Seasonal Harvests
+        </h3>
+        <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          Our menu shifts weekly alongside valley orchards, coastal dayboat fishermen, and
+          heritage grain millers—letting peak ingredients speak with restraint.
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A16207]/12 text-[#92400E] dark:bg-[#D9A05B]/15 dark:text-[#E6B97E]">
+          <.icon name="hero-sparkles" class="size-5" />
+        </span>
+        <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Coastal Old-World Cellar
+        </h3>
+        <p class="text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          Over 140 low-intervention wines from volcanic islands, limestone hills, and family
+          estates across Sicily, Greece, Spain, and the Willamette Valley.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Chef's Signature Dishes Showcase --%>
+  <section
+    id="featured-menu-section"
+    class="border-y border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310] py-20 sm:py-24"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+        <div class="space-y-2 max-w-xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            From the Kitchen
+          </p>
+          <h2 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            Chef&rsquo;s Signature Plates
+          </h2>
+          <p class="text-sm sm:text-base text-[#57534E] dark:text-[#A89F91]">
+            A glimpse of tonight&rsquo;s hearth-fired favorites, available for dining room service
+            and curated takeaway pickup.
+          </p>
+        </div>
+
+        <.link
+          id="view-full-menu-link"
+          navigate={~p"/menu"}
+          class="inline-flex items-center gap-2 text-sm font-semibold text-[#B84A27] dark:text-[#E07A53] hover:underline underline-offset-4"
+        >
+          <span>View Full Menu &amp; Order Pickup</span>
+          <.icon name="hero-arrow-right-micro" class="size-4" />
+        </.link>
+      </div>
+
+      <div
+        id="featured-dishes"
+        phx-update="stream"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
+      >
+        <div
+          id="featured-empty-state"
+          class="hidden only:block col-span-full rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center text-sm text-[#78716C]"
+        >
+          Our seasonal kitchen is updating tonight&rsquo;s featured plates.
+        </div>
+
+        <article
+          :for={{id, item} <- @streams.featured_items}
+          id={id}
+          class="group flex flex-col overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+        >
+          <div class="relative aspect-[4/3] overflow-hidden bg-[#E7DFD3] dark:bg-[#26201B]">
+            <img
+              src={item.image_path || ~p"/images/dish-woodfired.jpg"}
+              alt={item.name}
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              <span class="rounded-full bg-[#1C1917]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF7F2] backdrop-blur-sm">
+                {Menu.category_label(item.category)}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6] leading-snug">
+                {item.name}
+              </h3>
+              <span class="shrink-0 font-editorial text-lg font-semibold text-[#B84A27] dark:text-[#E07A53]">
+                {Menu.format_price(item.price_cents)}
+              </span>
+            </div>
+
+            <p class="mt-2.5 flex-1 text-sm leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+              {item.description}
+            </p>
+
+            <div class="mt-5 flex items-center justify-between pt-4 border-t border-[#F0E9DE] dark:border-[#2A231E]">
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  :for={tag <- item.dietary_tags}
+                  class="rounded-full bg-[#F5EFE6] dark:bg-[#26201B] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
+                >
+                  {tag}
+                </span>
+              </div>
+              <.link
+                navigate={~p"/menu"}
+                class="text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] dark:text-[#F5EFE6] group-hover:text-[#B84A27] dark:group-hover:text-[#E07A53] transition-colors"
+              >
+                Order &rarr;
+              </.link>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Editorial Hearth & Tasting Experience Section --%>
+  <section id="hearth-story-section" class="mx-auto max-w-7xl px-4 py-20 sm:py-28 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 relative">
+        <div class="relative overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] shadow-xl">
+          <img
+            src={~p"/images/chef-hearth.jpg"}
+            alt="Open brick wood-fired kitchen hearth with cast iron skillets and fresh herbs"
+            class="aspect-[4/3] w-full object-cover"
+          />
+        </div>
+        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-right-6 rounded-2xl border border-[#E7DFD3] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#1C1815] p-5 shadow-lg max-w-xs">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+            Chef&rsquo;s Hearth Counter
+          </p>
+          <p class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+            Five-Course Tasting &middot; ZMW 1,250
+          </p>
+          <p class="text-xs text-[#57534E] dark:text-[#A89F91] mt-1">
+            Eight front-row seats facing the fire. Optional coastal wine pairing available.
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lg:pl-8 space-y-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+          The Craft of Fire
+        </p>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-medium leading-tight text-[#1C1917] dark:text-[#F5EFE6]">
+          An unhurried evening anchored by warmth, smoke, and good company.
+        </h2>
+        <p class="text-base leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          Founded by Chef Elena Maris and Sommelier Tomas Lind, Melprichi Restaurant was designed to
+          feel like an invitation into a sunlit Mediterranean courtyard that deepens into
+          candlelight after dusk.
+        </p>
+        <p class="text-base leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+          Whether you pull up a stool at the hearth counter for our nightly tasting menu or gather
+          ten friends in the wine cellar alcove, every plate arrives straight from the coals.
+        </p>
+
+        <div class="flex flex-wrap gap-4 pt-2">
+          <.link
+            navigate={~p"/reservations"}
+            class="inline-flex items-center gap-2 rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-6 py-3 text-sm font-medium text-[#FAF7F2] transition-colors hover:bg-[#B84A27] dark:hover:bg-[#B84A27]"
+          >
+            <span>Book the Hearth Counter</span>
+            <.icon name="hero-arrow-right-micro" class="size-4" />
+          </.link>
+          <.link
+            navigate={~p"/about"}
+            class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-3 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#1E1A16] transition-colors"
+          >
+            <span>Read Our Story</span>
+          </.link>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Uploaded Website Gallery Section (shown when images are uploaded in Kitchen/Admin) --%>
+  <section
+    :if={@gallery_images != []}
+    id="website-gallery-section"
+    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/60 dark:bg-[#161310] py-20"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-xl mb-10 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+          Gallery
+        </p>
+        <h2 class="font-editorial text-3xl sm:text-4xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Inside Melprichi Restaurant
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <figure
+          :for={photo <- @gallery_images}
+          class="group overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815]"
+        >
+          <div class="aspect-[4/3] overflow-hidden">
+            <img
+              src={photo.image_path}
+              alt={photo.title}
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+          <figcaption class="p-4">
+            <p class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+              {photo.title}
+            </p>
+            <p :if={photo.caption} class="text-xs text-[#57534E] dark:text-[#A89F91] mt-1">
+              {photo.caption}
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Press & Guest Acclaim --%>
+  <section
+    id="press-section"
+    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2] dark:bg-[#12100E] py-20"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-xl mx-auto mb-12">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+          Kind Words
+        </p>
+        <h2 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-2">
+          Around the Table
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+          <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
+            &ldquo;The cedar-planked sea bass and saffron tagliatelle alone earn Melprichi Restaurant
+            a permanent spot on the city&rsquo;s essential dining list.&rdquo;
+          </p>
+          <footer class="text-xs font-semibold uppercase tracking-[0.18em] text-[#78716C] dark:text-[#A89F91]">
+            Pacific Culinary Review
+          </footer>
+        </blockquote>
+
+        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+          <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
+            &ldquo;Warm terracotta plaster, glowing oak embers, and service that feels effortless
+            rather than stiff. A masterclass in hospitality.&rdquo;
+          </p>
+          <footer class="text-xs font-semibold uppercase tracking-[0.18em] text-[#78716C] dark:text-[#A89F91]">
+            Arts District Dining Guide
+          </footer>
+        </blockquote>
+
+        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+          <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
+            &ldquo;Do not skip the caramelized fig galette with olive oil gelato—it is the kind of
+            dessert you dream about weeks later.&rdquo;
+          </p>
+          <footer class="text-xs font-semibold uppercase tracking-[0.18em] text-[#78716C] dark:text-[#A89F91]">
+            Northwest Table Magazine
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

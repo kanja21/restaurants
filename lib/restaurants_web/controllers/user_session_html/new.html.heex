@@ -1,0 +1,67 @@
+<Layouts.app flash={@flash} current_nav={:home} current_user={assigns[:current_user]}>
+  <section class="mx-auto max-w-md px-4 py-14 sm:py-20 sm:px-6">
+    <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-8 shadow-lg space-y-6">
+      <div class="text-center space-y-2">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B84A27]/12 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
+          <.icon name="hero-user-circle" class="size-6" />
+        </span>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+          Melprichi Restaurant
+        </p>
+        <h1 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Sign In
+        </h1>
+        <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+          Sign in to your Melprichi Restaurant account to order food, track orders, or manage your
+          kitchen.
+        </p>
+      </div>
+
+      <.form
+        for={@form}
+        id="user-login-form"
+        action={~p"/login"}
+        method="post"
+        class="space-y-4"
+      >
+        <.input
+          field={@form[:email]}
+          type="email"
+          label="Email Address"
+          placeholder="chileshe@example.com"
+          autocomplete="email"
+          required
+        />
+        <.input
+          field={@form[:password]}
+          type="password"
+          label="Password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="user-login-submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+          >
+            <span>Sign In</span>
+            <.icon name="hero-arrow-right-micro" class="size-4" />
+          </button>
+        </div>
+      </.form>
+
+      <div class="border-t border-[#EFE8DC] dark:border-[#2A231E] pt-4 text-center text-sm text-[#57534E] dark:text-[#A89F91]">
+        New to Melprichi Restaurant?
+        <.link
+          navigate={~p"/register"}
+          class="font-semibold text-[#B84A27] dark:text-[#E07A53] hover:underline"
+        >
+          Register an Account
+        </.link>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

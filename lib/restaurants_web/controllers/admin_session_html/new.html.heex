@@ -1,0 +1,67 @@
+<Layouts.app flash={@flash} current_nav={:admin}>
+  <section class="mx-auto max-w-md px-4 py-16 sm:py-24 sm:px-6">
+    <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-8 shadow-lg space-y-6">
+      <div class="text-center space-y-2">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B84A27]/12 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
+          <.icon name="hero-lock-closed" class="size-6" />
+        </span>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+          Melprichi Restaurant
+        </p>
+        <h1 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          Owner &amp; Kitchen Login
+        </h1>
+        <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+          Sign in to manage incoming orders, notify clients when food is ready, update prices in
+          ZMW, and upload images.
+        </p>
+      </div>
+
+      <.form
+        for={@form}
+        id="admin-login-form"
+        action={~p"/admin/login"}
+        method="post"
+        class="space-y-4"
+      >
+        <.input
+          field={@form[:email]}
+          type="email"
+          label="Email Address"
+          placeholder="admin@melprichi.com"
+          autocomplete="username"
+          required
+        />
+
+        <.input
+          field={@form[:password]}
+          type="password"
+          label="Password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+
+        <div class="pt-2">
+          <button
+            type="submit"
+            id="admin-login-submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#9A3B1E] dark:bg-[#C95A36] dark:hover:bg-[#B84A27] cursor-pointer"
+          >
+            <span>Sign In to Kitchen Portal</span>
+            <.icon name="hero-arrow-right-micro" class="size-4" />
+          </button>
+        </div>
+      </.form>
+
+      <div class="border-t border-[#EFE8DC] dark:border-[#2A231E] pt-4 text-center">
+        <.link
+          navigate={~p"/"}
+          class="text-xs font-medium text-[#78716C] hover:text-[#B84A27] dark:hover:text-[#E07A53]"
+        >
+          &larr; Return to Melprichi Restaurant
+        </.link>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

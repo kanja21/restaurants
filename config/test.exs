@@ -7,7 +7,7 @@ import Config
 # Run `mix help test` for more information.
 config :restaurants, Restaurants.Repo,
   username: "postgres",
-  password: "postgres",
+  password: System.get_env("PGPASSWORD", "qwert12"),
   hostname: "localhost",
   database: "restaurants_test#{System.get_env("MIX_TEST_PARTITION")}",
   pool: Ecto.Adapters.SQL.Sandbox,

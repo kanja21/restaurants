@@ -1,0 +1,514 @@
+<Layouts.app flash={@flash} current_nav={:reservations} current_user={assigns[:current_user]}>
+  <%!-- Header Banner --%>
+  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="max-w-2xl space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            Dining Room &amp; Hearth Counter
+          </p>
+          <h1 class="font-editorial text-4xl sm:text-5xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            Reserve Your Table
+          </h1>
+          <p class="text-sm sm:text-base text-[#57534E] dark:text-[#A89F91]">
+            Book an intimate table in the main dining room, front-row seats at the live-oak hearth
+            counter, or a lantern-lit evening in the olive courtyard.
+          </p>
+        </div>
+
+        <%!-- Mode Switcher --%>
+        <div
+          role="tablist"
+          class="inline-flex rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-1 self-start md:self-auto"
+        >
+          <button
+            type="button"
+            id="tab-book-table"
+            phx-click="switch_tab"
+            phx-value-tab="book"
+            class={[
+              "rounded-full px-5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :book,
+                do: "bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            New Reservation
+          </button>
+          <button
+            type="button"
+            id="tab-manage-booking"
+            phx-click="switch_tab"
+            phx-value-tab="manage"
+            class={[
+              "rounded-full px-5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :manage,
+                do: "bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Manage Booking
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <%!-- Primary Interactive Panel --%>
+      <div class="lg:col-span-8">
+        <%= cond do %>
+          <% @active_tab == :manage -> %>
+            <div
+              id="reservation-lookup-panel"
+              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm space-y-6"
+            >
+              <div>
+                <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  Find Your Reservation
+                </h2>
+                <p class="mt-1 text-sm text-[#57534E] dark:text-[#A89F91]">
+                  Enter your confirmation code (e.g., MR-AB1234) and the email used when booking.
+                </p>
+              </div>
+
+              <.form
+                for={@lookup_form}
+                id="lookup-form"
+                phx-submit="lookup"
+                class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              >
+                <.input
+                  field={@lookup_form[:confirmation_code]}
+                  type="text"
+                  label="Confirmation Code"
+                  placeholder="MR-AB1234"
+                  required
+                />
+                <.input
+                  field={@lookup_form[:guest_email]}
+                  type="email"
+                  label="Email Address"
+                  placeholder="guest@example.com"
+                  required
+                />
+                <div class="sm:col-span-2 pt-1">
+                  <button
+                    type="submit"
+                    id="lookup-submit-btn"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-6 py-2.5 text-sm font-medium text-[#FAF7F2] hover:bg-[#B84A27] transition-colors cursor-pointer"
+                  >
+                    <.icon name="hero-magnifying-glass-micro" class="size-4" />
+                    <span>Find Reservation</span>
+                  </button>
+                </div>
+              </.form>
+
+              <%= if @lookup_searched? do %>
+                <%= if @lookup_result do %>
+                  <div
+                    id="lookup-result"
+                    class="rounded-2xl border border-[#E7DFD3] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#161310] p-6 space-y-5"
+                  >
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#78716C]">
+                          Confirmation Code
+                        </p>
+                        <p class="font-editorial text-2xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                          {@lookup_result.confirmation_code}
+                        </p>
+                      </div>
+
+                      <span class={[
+                        "rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
+                        if(@lookup_result.status == "confirmed",
+                          do: "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]",
+                          else: "bg-[#B91C1C]/15 text-[#B91C1C] dark:text-[#F87171]"
+                        )
+                      ]}>
+                        {@lookup_result.status}
+                      </span>
+                    </div>
+
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-[#E7DFD3] dark:border-[#2E2722] pt-4">
+                      <div>
+                        <dt class="text-xs uppercase tracking-[0.14em] text-[#78716C]">Guest</dt>
+                        <dd class="font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
+                          {@lookup_result.guest_name}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs uppercase tracking-[0.14em] text-[#78716C]">
+                          Party Size
+                        </dt>
+                        <dd class="font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
+                          {@lookup_result.party_size} {if @lookup_result.party_size == 1,
+                            do: "Guest",
+                            else: "Guests"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs uppercase tracking-[0.14em] text-[#78716C]">
+                          Date &amp; Time
+                        </dt>
+                        <dd class="font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
+                          {Calendar.strftime(@lookup_result.reservation_date, "%A, %B %d, %Y")} at {Reservations.format_time_slot(
+                            @lookup_result.reservation_time
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="text-xs uppercase tracking-[0.14em] text-[#78716C]">
+                          Seating
+                        </dt>
+                        <dd class="font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
+                          {Reservations.seating_area_label(@lookup_result.seating_area)}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div
+                      :if={@lookup_result.status == "confirmed"}
+                      class="pt-3 border-t border-[#E7DFD3] dark:border-[#2E2722]"
+                    >
+                      <button
+                        type="button"
+                        id="cancel-reservation-btn"
+                        phx-click="cancel_reservation"
+                        data-confirm="Are you sure you would like to cancel this table reservation?"
+                        class="inline-flex items-center gap-2 rounded-full border border-[#C83E37]/40 px-5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#B91C1C] dark:text-[#F87171] hover:bg-[#B91C1C]/10 transition-colors cursor-pointer"
+                      >
+                        <.icon name="hero-x-circle-micro" class="size-4" />
+                        <span>Cancel Reservation</span>
+                      </button>
+                    </div>
+                  </div>
+                <% else %>
+                  <div
+                    id="lookup-not-found"
+                    class="rounded-2xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] p-5 text-sm text-[#7F1D1D] dark:text-[#FECACA]"
+                  >
+                    We couldn&rsquo;t find a reservation matching that code and email. Please
+                    double-check your confirmation details or call us at (503) 555-0194.
+                  </div>
+                <% end %>
+              <% end %>
+            </div>
+          <% @confirmed_reservation != nil -> %>
+            <div
+              id="reservation-confirmation"
+              class="rounded-3xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C1815] p-8 sm:p-10 shadow-sm space-y-6"
+            >
+              <div class="flex items-center gap-4">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]">
+                  <.icon name="hero-check-circle" class="size-7" />
+                </span>
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#4D5E47] dark:text-[#8FB085]">
+                    Reservation Confirmed
+                  </p>
+                  <h2 class="font-editorial text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                    We look forward to hosting you, {@confirmed_reservation.guest_name}.
+                  </h2>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#161310] border border-[#E7DFD3] dark:border-[#2E2722] p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">
+                    Confirmation Code
+                  </p>
+                  <p
+                    id="confirmed-code"
+                    class="font-editorial text-2xl font-semibold text-[#B84A27] dark:text-[#E07A53] mt-1"
+                  >
+                    {@confirmed_reservation.confirmation_code}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">Party Size</p>
+                  <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                    {@confirmed_reservation.party_size} {if @confirmed_reservation.party_size ==
+                                                              1,
+                                                            do: "Guest",
+                                                            else: "Guests"}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">
+                    Date &amp; Time
+                  </p>
+                  <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                    {Calendar.strftime(@confirmed_reservation.reservation_date, "%A, %B %d, %Y")} at {Reservations.format_time_slot(
+                      @confirmed_reservation.reservation_time
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">Seating Area</p>
+                  <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                    {Reservations.seating_area_label(@confirmed_reservation.seating_area)}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button
+                  type="button"
+                  id="book-another-btn"
+                  phx-click="book_another"
+                  class="rounded-full bg-[#1C1917] dark:bg-[#C95A36] px-6 py-2.5 text-sm font-medium text-[#FAF7F2] hover:bg-[#B84A27] transition-colors cursor-pointer"
+                >
+                  Book Another Table
+                </button>
+                <.link
+                  navigate={~p"/menu"}
+                  class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+                >
+                  Preview Tonight&rsquo;s Menu
+                </.link>
+              </div>
+            </div>
+          <% true -> %>
+            <div
+              id="reservation-booking-panel"
+              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm"
+            >
+              <.form
+                for={@form}
+                id="reservation-form"
+                phx-change="validate"
+                phx-submit="save"
+                class="space-y-8"
+              >
+                <%!-- Hidden synced fields for interactive buttons --%>
+                <.input field={@form[:reservation_time]} type="hidden" value={@selected_time} />
+                <.input field={@form[:seating_area]} type="hidden" value={@selected_seating} />
+
+                <%!-- Step 1: Date & Party Size --%>
+                <div class="space-y-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#B84A27]/12 text-xs font-bold text-[#B84A27] dark:text-[#E07A53]">
+                      1
+                    </span>
+                    <h2 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      Date, Guests &amp; Time
+                    </h2>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <.input
+                      field={@form[:reservation_date]}
+                      type="date"
+                      label="Reservation Date"
+                      min={Date.utc_today() |> Date.to_iso8601()}
+                      required
+                    />
+                    <.input
+                      field={@form[:party_size]}
+                      type="select"
+                      label="Party Size"
+                      options={
+                        Enum.map(1..12, fn n ->
+                          {"#{n} #{if n == 1, do: "Guest", else: "Guests"}", n}
+                        end)
+                      }
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <p class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91] mb-2.5">
+                      Select Evening Seating Time
+                    </p>
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                      <button
+                        :for={slot <- @time_slots}
+                        type="button"
+                        id={"time-slot-#{String.replace(slot, ":", "-")}"}
+                        phx-click="select_time"
+                        phx-value-time={slot}
+                        class={[
+                          "rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                          if(@selected_time == slot,
+                            do:
+                              "border-[#B84A27] bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:border-[#C95A36] dark:bg-[#C95A36]",
+                            else:
+                              "border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#161310] text-[#1C1917] dark:text-[#E7DFD3] hover:border-[#B84A27]"
+                          )
+                        ]}
+                      >
+                        {Reservations.format_time_slot(slot)}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <%!-- Step 2: Seating Area --%>
+                <div class="space-y-4 pt-6 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#B84A27]/12 text-xs font-bold text-[#B84A27] dark:text-[#E07A53]">
+                      2
+                    </span>
+                    <h2 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      Choose Your Atmosphere
+                    </h2>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <button
+                      :for={area <- @seating_areas}
+                      type="button"
+                      id={"seating-area-#{area.key}"}
+                      phx-click="select_seating"
+                      phx-value-seating={area.key}
+                      class={[
+                        "text-left rounded-2xl border p-4 transition-all cursor-pointer",
+                        if(@selected_seating == area.key,
+                          do:
+                            "border-[#B84A27] bg-[#B84A27]/5 ring-1 ring-[#B84A27] dark:border-[#E07A53] dark:bg-[#E07A53]/10 dark:ring-[#E07A53]",
+                          else:
+                            "border-[#E2D8C9] dark:border-[#302923] bg-[#FAF7F2]/60 dark:bg-[#161310] hover:border-[#B84A27]/50"
+                        )
+                      ]}
+                    >
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-editorial text-base font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                          {area.label}
+                        </span>
+                        <span class="text-[11px] font-medium text-[#78716C] dark:text-[#A89F91]">
+                          {area.capacity}
+                        </span>
+                      </div>
+                      <p class="mt-1 text-xs leading-relaxed text-[#57534E] dark:text-[#A89F91]">
+                        {area.description}
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                <%!-- Step 3: Guest Details --%>
+                <div class="space-y-4 pt-6 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                  <div class="flex items-center gap-2.5">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#B84A27]/12 text-xs font-bold text-[#B84A27] dark:text-[#E07A53]">
+                      3
+                    </span>
+                    <h2 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                      Guest Information
+                    </h2>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                      <.input
+                        field={@form[:guest_name]}
+                        type="text"
+                        label="Full Name"
+                        placeholder="Clara Bennett"
+                        required
+                      />
+                    </div>
+                    <.input
+                      field={@form[:guest_email]}
+                      type="email"
+                      label="Email Address"
+                      placeholder="clara@example.com"
+                      required
+                    />
+                    <.input
+                      field={@form[:guest_phone]}
+                      type="tel"
+                      label="Phone Number"
+                      placeholder="(503) 555-0188"
+                      required
+                    />
+                    <div class="sm:col-span-2">
+                      <.input
+                        field={@form[:special_requests]}
+                        type="textarea"
+                        label="Special Requests or Dietary Notes (Optional)"
+                        rows="3"
+                        placeholder="Anniversary dinner, gluten allergy, high chair, wine pairing inquiry..."
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    type="submit"
+                    id="confirm-reservation-btn"
+                    phx-disable-with="Confirming table..."
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#B84A27] px-8 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-md transition-all hover:bg-[#9A3B1E] dark:bg-[#C95A36] dark:hover:bg-[#B84A27] cursor-pointer"
+                  >
+                    <span>Complete Reservation</span>
+                    <.icon name="hero-arrow-right-micro" class="size-4" />
+                  </button>
+                </div>
+              </.form>
+            </div>
+        <% end %>
+      </div>
+
+      <%!-- Hospitality Sidebar --%>
+      <aside class="lg:col-span-4 space-y-6">
+        <div class="overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-sm">
+          <img
+            src={~p"/images/hero-dining.jpg"}
+            alt="Melprichi Restaurant dining room"
+            class="aspect-[16/10] w-full object-cover"
+          />
+          <div class="p-6 space-y-4">
+            <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+              Dining Policies &amp; Notes
+            </h3>
+            <ul class="space-y-3 text-sm text-[#57534E] dark:text-[#A89F91]">
+              <li class="flex items-start gap-2.5">
+                <.icon
+                  name="hero-clock-micro"
+                  class="size-4 shrink-0 mt-1 text-[#B84A27] dark:text-[#E07A53]"
+                />
+                <span>We hold reservations for 15 minutes past your scheduled seating time.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <.icon
+                  name="hero-users-micro"
+                  class="size-4 shrink-0 mt-1 text-[#B84A27] dark:text-[#E07A53]"
+                />
+                <span>For private celebrations of 13+ guests, please email events@melprichi.com.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <.icon
+                  name="hero-sparkles-micro"
+                  class="size-4 shrink-0 mt-1 text-[#B84A27] dark:text-[#E07A53]"
+                />
+                <span>Allergies and vegetarian tasting menus are gladly accommodated with notice.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0]/80 dark:bg-[#161310] p-6 space-y-3">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
+            Direct Concierge
+          </p>
+          <p class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            Need same-day assistance?
+          </p>
+          <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+            Our host stand answers calls Tuesday through Sunday beginning at 2:00 PM.
+          </p>
+          <p class="text-sm font-semibold text-[#1C1917] dark:text-[#F5EFE6] pt-1">
+            (503) 555-0194
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layouts.app>

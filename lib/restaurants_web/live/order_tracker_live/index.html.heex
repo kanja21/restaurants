@@ -1,0 +1,296 @@
+<Layouts.app flash={@flash} current_nav={:track} current_user={@current_user}>
+  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+    <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
+            Private Order Tracking &middot; {@current_user.name}
+          </p>
+          <h1 class="font-editorial text-4xl sm:text-5xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+            My Food Orders
+          </h1>
+          <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
+            Only orders placed from your account (<span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">{@current_user.email}</span>)
+            appear here and update live when the kitchen marks your food ready.
+          </p>
+        </div>
+
+        <.form
+          for={@lookup_form}
+          id="track-order-form"
+          phx-submit="lookup_order"
+          class="flex items-end gap-2 w-full sm:w-auto"
+        >
+          <div class="flex-1 sm:w-44">
+            <.input
+              field={@lookup_form[:order_code]}
+              type="text"
+              label="Find My Order Code"
+              placeholder="PK-1234"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <button
+              type="submit"
+              id="track-order-submit"
+              class="rounded-xl bg-[#B84A27] px-5 py-2.5 text-sm font-semibold text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+            >
+              Find
+            </button>
+          </div>
+        </.form>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+    <%!-- Access Denied / Not Found in User's Account --%>
+    <div
+      :if={@access_denied?}
+      id="order-not-found"
+      class="rounded-2xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] p-5 text-sm text-[#7F1D1D] dark:text-[#FECACA] flex items-center gap-3"
+    >
+      <.icon name="hero-lock-closed" class="size-5 shrink-0" />
+      <p>
+        That order was not found in your account. For privacy, only the registered customer who
+        placed an order can track it.
+      </p>
+    </div>
+
+    <%= if @user_orders == [] do %>
+      <div
+        id="my-orders-empty"
+        class="rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 p-14 text-center space-y-4"
+      >
+        <.icon name="hero-shopping-bag" class="size-10 mx-auto text-[#78716C]" />
+        <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+          You haven&rsquo;t placed an order yet
+        </h2>
+        <p class="text-sm text-[#57534E] dark:text-[#A89F91] max-w-md mx-auto">
+          Browse our wood-fired menu, pay easily with MTN MoMo, Airtel Money, or Zamtel Kwacha, and
+          track your meal live right here.
+        </p>
+        <.link
+          navigate={~p"/menu"}
+          class="inline-flex items-center gap-2 rounded-full bg-[#B84A27] px-6 py-3 text-sm font-semibold text-[#FAF7F2] hover:bg-[#9A3B1E]"
+        >
+          <span>Order Food Now</span>
+          <.icon name="hero-arrow-right-micro" class="size-4" />
+        </.link>
+      </div>
+    <% else %>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <%!-- Left Column: User's Own Orders List --%>
+        <aside class="lg:col-span-4 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-[#78716C] px-1">
+            Your Orders ({length(@user_orders)})
+          </h2>
+          <div id="my-orders-list" class="space-y-2.5">
+            <button
+              :for={item_order <- @user_orders}
+              type="button"
+              id={"my-order-btn-#{item_order.order_code}"}
+              phx-click="select_order"
+              phx-value-code={item_order.order_code}
+              class={[
+                "w-full text-left rounded-2xl border p-4 transition-all cursor-pointer",
+                if(@order && @order.id == item_order.id,
+                  do:
+                    "border-[#B84A27] bg-white dark:bg-[#1C1815] ring-1 ring-[#B84A27] shadow-sm dark:border-[#E07A53] dark:ring-[#E07A53]",
+                  else:
+                    "border-[#E7DFD3] dark:border-[#2E2722] bg-white/70 dark:bg-[#1C1815]/70 hover:border-[#B84A27]/50"
+                )
+              ]}
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {item_order.order_code}
+                </span>
+                <span class={[
+                  "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
+                  case item_order.status do
+                    "ready" ->
+                      "bg-[#4D5E47] text-[#FAF7F2]"
+
+                    "preparing" ->
+                      "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
+
+                    "completed" ->
+                      "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#A89F91]"
+
+                    "cancelled" ->
+                      "bg-[#B91C1C]/15 text-[#B91C1C] dark:text-[#F87171]"
+
+                    _ ->
+                      "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
+                  end
+                ]}>
+                  {Orders.status_label(item_order.status)}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-[#78716C] flex justify-between">
+                <span>{length(item_order.items)} {if length(item_order.items) == 1,
+                  do: "item",
+                  else: "items"}</span>
+                <span class="font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {Menu.format_currency(item_order.total_cents)}
+                </span>
+              </p>
+            </button>
+          </div>
+        </aside>
+
+        <%!-- Right Column: Active Order Live Tracker --%>
+        <div class="lg:col-span-8">
+          <div
+            :if={@order}
+            id="live-order-status-card"
+            class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm space-y-7"
+          >
+            <%!-- Prominent Cancelled Banner with Reason --%>
+            <div
+              :if={@order.status == "cancelled"}
+              id="order-cancelled-banner"
+              class="rounded-2xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] p-5 flex items-start gap-4"
+            >
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#B91C1C] text-white">
+                <.icon name="hero-x-circle" class="size-6" />
+              </span>
+              <div class="space-y-1">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#B91C1C] dark:text-[#F87171]">
+                  Order Cancelled
+                </p>
+                <p class="text-base font-medium text-[#7F1D1D] dark:text-[#FECACA]">
+                  Reason: {@order.cancellation_reason ||
+                    "Your order could not be fulfilled at this time."}
+                </p>
+                <p class="text-xs text-[#991B1B]/80 dark:text-[#FCA5A5]/80 pt-1">
+                  If you already paid via Mobile Money, our team will process your refund or reach
+                  out shortly.
+                </p>
+              </div>
+            </div>
+
+            <%!-- Prominent Ready Alert Banner --%>
+            <div
+              :if={@order.status == "ready"}
+              id="food-ready-banner"
+              class="rounded-2xl border border-[#4D5E47]/40 bg-[#4D5E47]/12 dark:bg-[#4D5E47]/20 p-5 flex items-start gap-4"
+            >
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#4D5E47] text-[#FAF7F2]">
+                <.icon name="hero-bell-alert" class="size-6" />
+              </span>
+              <div class="space-y-1">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#4D5E47] dark:text-[#8FB085]">
+                  Food is Ready!
+                </p>
+                <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@order.ready_message ||
+                    "Your Melprichi Restaurant order is freshly prepared and ready!"}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8DC] dark:border-[#2A231E] pb-5">
+              <div>
+                <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">Order Code</p>
+                <h2 class="font-editorial text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@order.order_code}
+                </h2>
+                <p class="text-xs text-[#78716C] mt-1">
+                  {@order.customer_name} &middot; {String.capitalize(@order.fulfillment_type)} &middot; {@order.pickup_time}
+                </p>
+              </div>
+
+              <span
+                id="tracker-status-pill"
+                class={[
+                  "rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]",
+                  case @order.status do
+                    "ready" -> "bg-[#4D5E47] text-[#FAF7F2]"
+                    "preparing" -> "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
+                    "completed" -> "bg-[#1C1917] text-[#FAF7F2] dark:bg-[#342C26]"
+                    "cancelled" -> "bg-[#B91C1C] text-white"
+                    _ -> "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
+                  end
+                ]}
+              >
+                {Orders.status_label(@order.status)}
+              </span>
+            </div>
+
+            <%!-- 4-Stage Visual Progress --%>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class={[
+                "rounded-2xl border p-4 text-center space-y-1.5",
+                if(step_completed?(@order.status, 1),
+                  do: "border-[#4D5E47] bg-[#4D5E47]/10 text-[#1C1917] dark:text-[#F5EFE6]",
+                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                )
+              ]}>
+                <.icon
+                  name="hero-check-circle"
+                  class="size-5 mx-auto text-[#4D5E47] dark:text-[#8FB085]"
+                />
+                <p class="text-xs font-semibold">1. Received</p>
+              </div>
+
+              <div class={[
+                "rounded-2xl border p-4 text-center space-y-1.5",
+                if(step_completed?(@order.status, 2),
+                  do: "border-[#D97706] bg-[#D97706]/10 text-[#1C1917] dark:text-[#F5EFE6]",
+                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                )
+              ]}>
+                <.icon name="hero-fire" class="size-5 mx-auto text-[#B84A27] dark:text-[#E07A53]" />
+                <p class="text-xs font-semibold">2. Preparing</p>
+              </div>
+
+              <div class={[
+                "rounded-2xl border p-4 text-center space-y-1.5",
+                if(step_completed?(@order.status, 3),
+                  do: "border-[#4D5E47] bg-[#4D5E47]/15 text-[#1C1917] dark:text-[#F5EFE6]",
+                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                )
+              ]}>
+                <.icon
+                  name="hero-bell-alert"
+                  class="size-5 mx-auto text-[#4D5E47] dark:text-[#8FB085]"
+                />
+                <p class="text-xs font-semibold">3. Food Ready</p>
+              </div>
+
+              <div class={[
+                "rounded-2xl border p-4 text-center space-y-1.5",
+                if(step_completed?(@order.status, 4),
+                  do:
+                    "border-[#1C1917] dark:border-[#E07A53] bg-[#EFE8DC] dark:bg-[#26201B] text-[#1C1917] dark:text-[#F5EFE6]",
+                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                )
+              ]}>
+                <.icon name="hero-shopping-bag" class="size-5 mx-auto" />
+                <p class="text-xs font-semibold">4. Completed</p>
+              </div>
+            </div>
+
+            <%!-- Order Summary --%>
+            <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] p-5 space-y-3 text-sm">
+              <div
+                :for={item <- @order.items}
+                class="flex justify-between text-[#292524] dark:text-[#E7DFD3]"
+              >
+                <span>{item.quantity} &times; {item.item_name}</span>
+                <span>{Menu.format_currency(item.unit_price_cents * item.quantity)}</span>
+              </div>
+              <div class="flex justify-between border-t border-[#E7DFD3] dark:border-[#26201B] pt-3 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
+                <span>Total ({Orders.payment_method_label(@order.payment_method)})</span>
+                <span>{Menu.format_currency(@order.total_cents)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </section>
+</Layouts.app>
