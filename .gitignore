@@ -35,3 +35,8 @@ restaurants-*.tar
 npm-debug.log
 /assets/node_modules/
 
+# Environment files with secrets
+.env
+.env.*
+!.env.example
+
