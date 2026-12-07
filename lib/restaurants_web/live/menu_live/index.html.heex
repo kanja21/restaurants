@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} current_nav={:menu} current_user={assigns[:current_user]}>
+<Layouts.app
+  flash={@flash}
+  current_nav={:menu}
+  current_user={assigns[:current_user]}
+  order_alert={assigns[:order_alert]}
+  active_order_summary={assigns[:active_order_summary]}
+>
   <% total_bag_items = bag_item_count(@bag) %>
   <% bag_list = bag_entries(@bag) %>
   <% totals = Orders.calculate_totals(bag_list) %>
@@ -408,6 +414,42 @@
                   </span>
                 </div>
 
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] px-3.5 py-2.5 text-xs">
+                  <span class="font-medium text-[#78716C]">Live Kitchen Status</span>
+                  <span
+                    id="drawer-order-status-badge"
+                    class={[
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]",
+                      case @confirmed_order.status do
+                        "ready" -> "bg-[#4D5E47] text-[#FAF7F2]"
+                        "preparing" -> "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
+                        "completed" -> "bg-[#15803D] text-white"
+                        "cancelled" -> "bg-[#B91C1C] text-white"
+                        _ -> "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
+                      end
+                    ]}
+                  >
+                    <span
+                      :if={@confirmed_order.status == "preparing"}
+                      class="h-1.5 w-1.5 rounded-full bg-[#D97706] animate-pulse"
+                    />
+                    <span>{Orders.status_label(@confirmed_order.status)}</span>
+                  </span>
+                </div>
+
+                <div
+                  :if={@confirmed_order.status == "preparing"}
+                  id="drawer-order-preparing-alert"
+                  class="rounded-xl border border-[#D97706]/40 bg-[#D97706]/10 p-3.5 text-sm text-[#1C1917] dark:text-[#F5EFE6]"
+                >
+                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#B45309] dark:text-[#FBBF24] mb-1">
+                    Preparing Your Meal
+                  </p>
+                  <p>
+                    Our chefs are preparing your order right now. We&rsquo;ll alert you as soon as it&rsquo;s ready!
+                  </p>
+                </div>
+
                 <div
                   :if={@confirmed_order.status == "ready"}
                   id="drawer-food-ready-alert"
@@ -417,6 +459,28 @@
                     Food is Ready!
                   </p>
                   <p>{@confirmed_order.ready_message || "Your order is ready!"}</p>
+                </div>
+
+                <div
+                  :if={@confirmed_order.status == "completed"}
+                  id="drawer-order-completed-alert"
+                  class="rounded-xl border border-[#15803D]/35 bg-[#15803D]/10 p-3.5 text-sm text-[#1C1917] dark:text-[#F5EFE6]"
+                >
+                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#166534] dark:text-[#86EFAC] mb-1">
+                    Order Completed
+                  </p>
+                  <p>Your order has been completed. Enjoy your meal!</p>
+                </div>
+
+                <div
+                  :if={@confirmed_order.status == "cancelled"}
+                  id="drawer-order-cancelled-alert"
+                  class="rounded-xl border border-[#E5B8B0] dark:border-[#5E2822] bg-[#FDF4F2] dark:bg-[#241413] p-3.5 text-sm text-[#7F1D1D] dark:text-[#FECACA]"
+                >
+                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#B91C1C] dark:text-[#F87171] mb-1">
+                    Order Cancelled
+                  </p>
+                  <p>{@confirmed_order.cancellation_reason || "Your order was cancelled."}</p>
                 </div>
 
                 <p class="text-sm text-[#57534E] dark:text-[#A89F91]">

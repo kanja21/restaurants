@@ -10,6 +10,7 @@ defmodule Restaurants.Accounts.AdminUser do
 
   schema "admin_users" do
     field :name, :string
+    field :username, :string
     field :email, :string
     field :password, :string, virtual: true, redact: true
     field :password_hash, :string, redact: true
@@ -21,14 +22,21 @@ defmodule Restaurants.Accounts.AdminUser do
   @doc false
   def registration_changeset(admin_user, attrs) do
     admin_user
-    |> cast(attrs, [:name, :email, :password])
-    |> validate_required([:name, :email, :password])
+    |> cast(attrs, [:name, :username, :email, :password])
+    |> validate_required([:name, :username, :email, :password])
+    |> update_change(:username, &(&1 |> String.trim() |> String.downcase()))
     |> update_change(:email, &(&1 |> String.trim() |> String.downcase()))
+    |> validate_length(:username, min: 3, max: 30)
+    |> validate_format(:username, ~r/^[a-z0-9][a-z0-9._-]*$/,
+      message:
+        "must start with a letter or number and only contain letters, numbers, '.', '_' or '-'"
+    )
     |> validate_format(:email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       message: "must be a valid email address"
     )
     |> validate_length(:name, min: 2, max: 120)
     |> validate_length(:password, min: 6, max: 72)
+    |> unique_constraint(:username, message: "this username is already taken")
     |> unique_constraint(:email)
     |> put_password_hash()
   end

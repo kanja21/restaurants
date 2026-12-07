@@ -31,9 +31,17 @@
           required
         />
         <.input
+          field={@form[:username]}
+          type="text"
+          label="Username (used to sign in)"
+          placeholder="chileshe"
+          autocomplete="username"
+          required
+        />
+        <.input
           field={@form[:email]}
           type="email"
-          label="Email Address"
+          label="Email Address (for order updates)"
           placeholder="chileshe@example.com"
           autocomplete="email"
           required

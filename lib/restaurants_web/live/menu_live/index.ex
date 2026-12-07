@@ -61,18 +61,7 @@ defmodule RestaurantsWeb.MenuLive.Index do
       cond do
         socket.assigns.confirmed_order &&
             socket.assigns.confirmed_order.id == updated_order.id ->
-          socket = assign(socket, :confirmed_order, updated_order)
-
-          if updated_order.status == "ready" do
-            put_flash(
-              socket,
-              :info,
-              updated_order.ready_message ||
-                "Your Melprichi Restaurant order #{updated_order.order_code} is READY!"
-            )
-          else
-            socket
-          end
+          assign(socket, :confirmed_order, updated_order)
 
         socket.assigns.pending_payment_order &&
             socket.assigns.pending_payment_order.id == updated_order.id ->
@@ -273,7 +262,6 @@ defmodule RestaurantsWeb.MenuLive.Index do
 
         case Orders.create_pickup_order(merged, cart_entries, user_id: current_user.id) do
           {:ok, order} ->
-            if connected?(socket), do: Orders.subscribe_order(order.order_code)
             previous_items = Enum.map(cart_entries, & &1.item)
 
             reset_params =

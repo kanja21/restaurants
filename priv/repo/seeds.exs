@@ -8,11 +8,12 @@ alias Restaurants.Menu
 owner =
   Accounts.ensure_owner_account!(%{
     name: "Melprichi Owner",
+    username: "admin",
     email: "admin@melprichi.com",
     password: "melprichi2026"
   })
 
-IO.puts("Owner login ready: #{owner.email}")
+IO.puts("Owner login ready: #{owner.username} (#{owner.email})")
 
 menu_items = [
   # Starters / Small Plates

@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} current_nav={:track} current_user={@current_user}>
+<Layouts.app
+  flash={@flash}
+  current_nav={:track}
+  current_user={@current_user}
+  order_alert={assigns[:order_alert]}
+  active_order_summary={assigns[:active_order_summary]}
+>
   <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
     <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -10,8 +16,8 @@
             My Food Orders
           </h1>
           <p class="text-sm text-[#57534E] dark:text-[#A89F91]">
-            Only orders placed from your account (<span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">{@current_user.email}</span>)
-            appear here and update live when the kitchen marks your food ready.
+            Only orders placed from your account (<span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">@{@current_user.username}</span>)
+            appear here and update live as your order is prepared, ready, and completed.
           </p>
         </div>
 
@@ -108,7 +114,7 @@
                   {item_order.order_code}
                 </span>
                 <span class={[
-                  "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
+                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
                   case item_order.status do
                     "ready" ->
                       "bg-[#4D5E47] text-[#FAF7F2]"
@@ -117,7 +123,7 @@
                       "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
 
                     "completed" ->
-                      "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#A89F91]"
+                      "bg-[#15803D]/15 text-[#166534] dark:bg-[#22C55E]/15 dark:text-[#86EFAC]"
 
                     "cancelled" ->
                       "bg-[#B91C1C]/15 text-[#B91C1C] dark:text-[#F87171]"
@@ -126,7 +132,11 @@
                       "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
                   end
                 ]}>
-                  {Orders.status_label(item_order.status)}
+                  <span
+                    :if={item_order.status == "preparing"}
+                    class="h-1.5 w-1.5 rounded-full bg-[#D97706] animate-pulse"
+                  />
+                  <span>{Orders.status_label(item_order.status)}</span>
                 </span>
               </div>
               <p class="mt-1 text-xs text-[#78716C] flex justify-between">
@@ -172,6 +182,29 @@
               </div>
             </div>
 
+            <%!-- Prominent Preparing Banner --%>
+            <div
+              :if={@order.status == "preparing"}
+              id="order-preparing-banner"
+              class="rounded-2xl border border-[#D97706]/40 bg-[#D97706]/10 dark:bg-[#D97706]/15 p-5 flex items-start gap-4"
+            >
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D97706] text-white">
+                <.icon name="hero-fire" class="size-6" />
+              </span>
+              <div class="space-y-1">
+                <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#B45309] dark:text-[#FBBF24]">
+                  <span class="h-2 w-2 rounded-full bg-[#D97706] animate-pulse" />
+                  <span>Preparing Your Meal</span>
+                </p>
+                <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  Our kitchen is freshly preparing order {@order.order_code} right now.
+                </p>
+                <p class="text-xs text-[#57534E] dark:text-[#A89F91]">
+                  Stay on this page &mdash; your tracker updates live the moment your food is ready.
+                </p>
+              </div>
+            </div>
+
             <%!-- Prominent Ready Alert Banner --%>
             <div
               :if={@order.status == "ready"}
@@ -192,6 +225,32 @@
               </div>
             </div>
 
+            <%!-- Prominent Completed Banner --%>
+            <div
+              :if={@order.status == "completed"}
+              id="order-completed-banner"
+              class="rounded-2xl border border-[#15803D]/35 bg-[#15803D]/10 dark:bg-[#22C55E]/15 p-5 flex items-start gap-4"
+            >
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white">
+                <.icon name="hero-check-badge" class="size-6" />
+              </span>
+              <div class="space-y-1">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#166534] dark:text-[#86EFAC]">
+                  Order Completed
+                </p>
+                <p class="text-base font-medium text-[#1C1917] dark:text-[#F5EFE6]">
+                  <%= if @order.fulfillment_type == "delivery" do %>
+                    Order {@order.order_code} has been delivered and marked completed.
+                  <% else %>
+                    Order {@order.order_code} has been picked up and marked completed.
+                  <% end %>
+                </p>
+                <p class="text-xs text-[#57534E] dark:text-[#A89F91]">
+                  Thank you for dining with Melprichi Restaurant. Enjoy your meal!
+                </p>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8DC] dark:border-[#2A231E] pb-5">
               <div>
                 <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">Order Code</p>
@@ -206,71 +265,132 @@
               <span
                 id="tracker-status-pill"
                 class={[
-                  "rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]",
+                  "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em]",
                   case @order.status do
                     "ready" -> "bg-[#4D5E47] text-[#FAF7F2]"
                     "preparing" -> "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
-                    "completed" -> "bg-[#1C1917] text-[#FAF7F2] dark:bg-[#342C26]"
+                    "completed" -> "bg-[#15803D] text-white"
                     "cancelled" -> "bg-[#B91C1C] text-white"
                     _ -> "bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]"
                   end
                 ]}
               >
-                {Orders.status_label(@order.status)}
+                <span
+                  :if={@order.status == "preparing"}
+                  class="h-2 w-2 rounded-full bg-[#D97706] animate-pulse"
+                />
+                <span>{Orders.status_label(@order.status)}</span>
               </span>
             </div>
 
             <%!-- 4-Stage Visual Progress --%>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div class={[
-                "rounded-2xl border p-4 text-center space-y-1.5",
-                if(step_completed?(@order.status, 1),
-                  do: "border-[#4D5E47] bg-[#4D5E47]/10 text-[#1C1917] dark:text-[#F5EFE6]",
-                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
-                )
-              ]}>
+              <div
+                id="tracker-step-received"
+                class={[
+                  "rounded-2xl border p-4 text-center space-y-1.5 transition-colors",
+                  if(step_completed?(@order.status, 1),
+                    do: "border-[#4D5E47] bg-[#4D5E47]/10 text-[#1C1917] dark:text-[#F5EFE6]",
+                    else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                  )
+                ]}
+              >
                 <.icon
                   name="hero-check-circle"
                   class="size-5 mx-auto text-[#4D5E47] dark:text-[#8FB085]"
                 />
                 <p class="text-xs font-semibold">1. Received</p>
+                <p
+                  :if={@order.status == "received"}
+                  class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4D5E47] dark:text-[#8FB085]"
+                >
+                  Current Step
+                </p>
               </div>
 
-              <div class={[
-                "rounded-2xl border p-4 text-center space-y-1.5",
-                if(step_completed?(@order.status, 2),
-                  do: "border-[#D97706] bg-[#D97706]/10 text-[#1C1917] dark:text-[#F5EFE6]",
-                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
-                )
-              ]}>
+              <div
+                id="tracker-step-preparing"
+                class={[
+                  "rounded-2xl border p-4 text-center space-y-1.5 transition-colors",
+                  cond do
+                    @order.status == "preparing" ->
+                      "border-[#D97706] bg-[#D97706]/15 ring-1 ring-[#D97706]/40 text-[#1C1917] dark:text-[#F5EFE6]"
+
+                    step_completed?(@order.status, 2) ->
+                      "border-[#D97706]/60 bg-[#D97706]/10 text-[#1C1917] dark:text-[#F5EFE6]"
+
+                    true ->
+                      "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                  end
+                ]}
+              >
                 <.icon name="hero-fire" class="size-5 mx-auto text-[#B84A27] dark:text-[#E07A53]" />
                 <p class="text-xs font-semibold">2. Preparing</p>
+                <p
+                  :if={@order.status == "preparing"}
+                  class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#B45309] dark:text-[#FBBF24]"
+                >
+                  In Progress
+                </p>
               </div>
 
-              <div class={[
-                "rounded-2xl border p-4 text-center space-y-1.5",
-                if(step_completed?(@order.status, 3),
-                  do: "border-[#4D5E47] bg-[#4D5E47]/15 text-[#1C1917] dark:text-[#F5EFE6]",
-                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
-                )
-              ]}>
+              <div
+                id="tracker-step-ready"
+                class={[
+                  "rounded-2xl border p-4 text-center space-y-1.5 transition-colors",
+                  cond do
+                    @order.status == "ready" ->
+                      "border-[#4D5E47] bg-[#4D5E47]/20 ring-1 ring-[#4D5E47]/40 text-[#1C1917] dark:text-[#F5EFE6]"
+
+                    step_completed?(@order.status, 3) ->
+                      "border-[#4D5E47]/60 bg-[#4D5E47]/12 text-[#1C1917] dark:text-[#F5EFE6]"
+
+                    true ->
+                      "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                  end
+                ]}
+              >
                 <.icon
                   name="hero-bell-alert"
                   class="size-5 mx-auto text-[#4D5E47] dark:text-[#8FB085]"
                 />
                 <p class="text-xs font-semibold">3. Food Ready</p>
+                <p
+                  :if={@order.status == "ready"}
+                  class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#4D5E47] dark:text-[#8FB085]"
+                >
+                  Ready Now
+                </p>
               </div>
 
-              <div class={[
-                "rounded-2xl border p-4 text-center space-y-1.5",
-                if(step_completed?(@order.status, 4),
-                  do:
-                    "border-[#1C1917] dark:border-[#E07A53] bg-[#EFE8DC] dark:bg-[#26201B] text-[#1C1917] dark:text-[#F5EFE6]",
-                  else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
-                )
-              ]}>
-                <.icon name="hero-shopping-bag" class="size-5 mx-auto" />
+              <div
+                id="tracker-step-completed"
+                class={[
+                  "rounded-2xl border p-4 text-center space-y-1.5 transition-colors",
+                  if(step_completed?(@order.status, 4),
+                    do:
+                      "border-[#15803D] bg-[#15803D]/15 ring-1 ring-[#15803D]/35 text-[#1C1917] dark:text-[#F5EFE6]",
+                    else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                  )
+                ]}
+              >
+                <.icon
+                  name="hero-check-badge"
+                  class={[
+                    "size-5 mx-auto",
+                    if(step_completed?(@order.status, 4),
+                      do: "text-[#15803D] dark:text-[#86EFAC]",
+                      else: "text-[#78716C]"
+                    )
+                  ]}
+                />
                 <p class="text-xs font-semibold">4. Completed</p>
+                <p
+                  :if={@order.status == "completed"}
+                  class="text-[10px] font-bold uppercase tracking-[0.12em] text-[#166534] dark:text-[#86EFAC]"
+                >
+                  Done
+                </p>
               </div>
             </div>
 

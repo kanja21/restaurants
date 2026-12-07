@@ -14,6 +14,16 @@ defmodule Restaurants.Accounts do
   def get_admin_user(_), do: nil
 
   @doc """
+  Gets an admin user by username (case-insensitive).
+  """
+  def get_admin_user_by_username(username) when is_binary(username) do
+    clean = username |> String.trim() |> String.downcase()
+    Repo.get_by(AdminUser, username: clean)
+  end
+
+  def get_admin_user_by_username(_), do: nil
+
+  @doc """
   Gets an admin user by email (case-insensitive).
   """
   def get_admin_user_by_email(email) when is_binary(email) do
@@ -24,10 +34,10 @@ defmodule Restaurants.Accounts do
   def get_admin_user_by_email(_), do: nil
 
   @doc """
-  Authenticates an admin user by email and password.
+  Authenticates an admin user by username and password.
   """
-  def authenticate_admin(email, password) when is_binary(email) and is_binary(password) do
-    admin = get_admin_user_by_email(email)
+  def authenticate_admin(username, password) when is_binary(username) and is_binary(password) do
+    admin = get_admin_user_by_username(username)
 
     if admin && AdminUser.valid_password?(admin, password) do
       {:ok, admin}
@@ -48,14 +58,19 @@ defmodule Restaurants.Accounts do
   end
 
   @doc """
-  Ensures an owner account exists with the given email (used for idempotent seeding).
+  Ensures an owner account exists with the given username or email (used for idempotent seeding).
   """
   def ensure_owner_account!(attrs) do
-    email = (attrs[:email] || attrs["email"]) |> String.trim() |> String.downcase()
+    username = (attrs[:username] || attrs["username"] || "") |> String.trim() |> String.downcase()
+    email = (attrs[:email] || attrs["email"] || "") |> String.trim() |> String.downcase()
 
-    case get_admin_user_by_email(email) do
-      %AdminUser{} = existing ->
-        existing
+    existing =
+      if(username != "", do: get_admin_user_by_username(username)) ||
+        if(email != "", do: get_admin_user_by_email(email))
+
+    case existing do
+      %AdminUser{} = admin ->
+        admin
 
       nil ->
         {:ok, admin} = register_admin_user(attrs)

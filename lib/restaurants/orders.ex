@@ -55,11 +55,25 @@ defmodule Restaurants.Orders do
     Phoenix.PubSub.subscribe(Restaurants.PubSub, order_topic(order_code))
   end
 
+  def subscribe_user_orders(user_id) when is_integer(user_id) do
+    Phoenix.PubSub.subscribe(Restaurants.PubSub, user_orders_topic(user_id))
+  end
+
   defp order_topic(order_code), do: "order:#{String.upcase(String.trim(order_code))}"
+  defp user_orders_topic(user_id), do: "user_orders:#{user_id}"
 
   defp broadcast_order(event, %PickupOrder{} = order) do
     Phoenix.PubSub.broadcast(Restaurants.PubSub, @kitchen_topic, {event, order})
     Phoenix.PubSub.broadcast(Restaurants.PubSub, order_topic(order.order_code), {event, order})
+
+    if is_integer(order.user_id) do
+      Phoenix.PubSub.broadcast(
+        Restaurants.PubSub,
+        user_orders_topic(order.user_id),
+        {event, order}
+      )
+    end
+
     order
   end
 

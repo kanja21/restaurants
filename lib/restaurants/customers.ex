@@ -17,6 +17,13 @@ defmodule Restaurants.Customers do
   def get_user(id) when is_integer(id), do: Repo.get(User, id)
   def get_user(_), do: nil
 
+  def get_user_by_username(username) when is_binary(username) do
+    clean = username |> String.trim() |> String.downcase()
+    Repo.get_by(User, username: clean)
+  end
+
+  def get_user_by_username(_), do: nil
+
   def get_user_by_email(email) when is_binary(email) do
     clean = email |> String.trim() |> String.downcase()
     Repo.get_by(User, email: clean)
@@ -29,8 +36,18 @@ defmodule Restaurants.Customers do
   end
 
   def register_user(attrs \\ %{}) do
-    %User{}
-    |> User.registration_changeset(attrs)
+    changeset = User.registration_changeset(%User{}, attrs)
+    username = Ecto.Changeset.get_field(changeset, :username)
+
+    changeset =
+      if changeset.valid? && is_binary(username) &&
+           Restaurants.Accounts.get_admin_user_by_username(username) do
+        Ecto.Changeset.add_error(changeset, :username, "this username is already taken")
+      else
+        changeset
+      end
+
+    changeset
     |> Repo.insert()
     |> case do
       {:ok, user} ->
@@ -42,8 +59,8 @@ defmodule Restaurants.Customers do
     end
   end
 
-  def authenticate_user(email, password) when is_binary(email) and is_binary(password) do
-    user = get_user_by_email(email)
+  def authenticate_user(username, password) when is_binary(username) and is_binary(password) do
+    user = get_user_by_username(username)
 
     if user && User.valid_password?(user, password) do
       {:ok, user}
@@ -76,6 +93,7 @@ defmodule Restaurants.Customers do
       %{
         id: user.id,
         name: user.name,
+        username: user.username,
         email: user.email,
         phone: user.phone,
         inserted_at: user.inserted_at,

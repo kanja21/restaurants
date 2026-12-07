@@ -9,6 +9,7 @@ defmodule RestaurantsWeb.UserAuth do
   import Phoenix.Controller
 
   alias Restaurants.Customers
+  alias Restaurants.Orders
 
   @doc """
   Plug that loads `:current_user` from the session if signed in.
@@ -78,14 +79,19 @@ defmodule RestaurantsWeb.UserAuth do
   - `:ensure_authenticated_user` — requires a logged-in customer before tracking orders.
   """
   def on_mount(:mount_current_user, _params, session, socket) do
-    {:cont, mount_current_user(socket, session)}
+    socket =
+      socket
+      |> mount_current_user(session)
+      |> attach_order_notifications()
+
+    {:cont, socket}
   end
 
   def on_mount(:ensure_authenticated_user, _params, session, socket) do
     socket = mount_current_user(socket, session)
 
     if socket.assigns.current_user do
-      {:cont, socket}
+      {:cont, attach_order_notifications(socket)}
     else
       socket =
         socket
@@ -107,4 +113,263 @@ defmodule RestaurantsWeb.UserAuth do
       end
     end)
   end
+
+  defp attach_order_notifications(socket) do
+    case socket.assigns[:current_user] do
+      %{id: user_id} ->
+        if Phoenix.LiveView.connected?(socket) do
+          Orders.subscribe_user_orders(user_id)
+        end
+
+        orders = Orders.list_orders_for_user(user_id)
+        summary = active_order_summary(orders)
+        initial_alert = initial_ready_alert(orders)
+
+        socket
+        |> Phoenix.Component.assign(:active_order_summary, summary)
+        |> Phoenix.Component.assign(:order_alert, initial_alert)
+        |> Phoenix.LiveView.attach_hook(
+          :user_order_notifications,
+          :handle_info,
+          &handle_user_order_info/2
+        )
+        |> Phoenix.LiveView.attach_hook(
+          :user_order_alert_events,
+          :handle_event,
+          &handle_user_order_event/3
+        )
+
+      _ ->
+        socket
+        |> Phoenix.Component.assign(:active_order_summary, nil)
+        |> Phoenix.Component.assign(:order_alert, nil)
+    end
+  end
+
+  defp handle_user_order_info({:order_updated, updated_order}, socket) do
+    case socket.assigns[:current_user] do
+      %{id: user_id} when updated_order.user_id == user_id ->
+        orders = Orders.list_orders_for_user(user_id)
+        summary = active_order_summary(orders)
+        alert = build_order_alert(updated_order)
+
+        socket =
+          socket
+          |> Phoenix.Component.assign(:active_order_summary, summary)
+          |> maybe_assign_order_alert(alert)
+          |> maybe_flash_order_status(updated_order)
+          |> maybe_push_order_sound(alert)
+
+        if passthrough_order_view?(socket) do
+          {:cont, socket}
+        else
+          {:halt, socket}
+        end
+
+      _ ->
+        if passthrough_order_view?(socket), do: {:cont, socket}, else: {:halt, socket}
+    end
+  end
+
+  defp handle_user_order_info({:order_created, new_order}, socket) do
+    case socket.assigns[:current_user] do
+      %{id: user_id} when new_order.user_id == user_id ->
+        orders = Orders.list_orders_for_user(user_id)
+
+        socket =
+          Phoenix.Component.assign(socket, :active_order_summary, active_order_summary(orders))
+
+        if passthrough_order_view?(socket), do: {:cont, socket}, else: {:halt, socket}
+
+      _ ->
+        if passthrough_order_view?(socket), do: {:cont, socket}, else: {:halt, socket}
+    end
+  end
+
+  defp handle_user_order_info({:order_deleted, deleted_order}, socket) do
+    case socket.assigns[:current_user] do
+      %{id: user_id} ->
+        orders = Orders.list_orders_for_user(user_id)
+
+        socket =
+          socket
+          |> Phoenix.Component.assign(:active_order_summary, active_order_summary(orders))
+          |> maybe_clear_deleted_alert(deleted_order)
+
+        if passthrough_order_view?(socket), do: {:cont, socket}, else: {:halt, socket}
+
+      _ ->
+        if passthrough_order_view?(socket), do: {:cont, socket}, else: {:halt, socket}
+    end
+  end
+
+  defp handle_user_order_info(_msg, socket), do: {:cont, socket}
+
+  defp handle_user_order_event("dismiss_order_alert", _params, socket) do
+    {:halt, Phoenix.Component.assign(socket, :order_alert, nil)}
+  end
+
+  defp handle_user_order_event(_event, _params, socket), do: {:cont, socket}
+
+  defp passthrough_order_view?(socket) do
+    socket.view in [RestaurantsWeb.OrderTrackerLive.Index, RestaurantsWeb.MenuLive.Index]
+  end
+
+  defp active_order_summary(orders) do
+    cond do
+      ready = Enum.find(orders, &(&1.status == "ready")) ->
+        %{
+          status: "ready",
+          order_code: ready.order_code,
+          count: Enum.count(orders, &(&1.status == "ready"))
+        }
+
+      preparing = Enum.find(orders, &(&1.status == "preparing")) ->
+        %{
+          status: "preparing",
+          order_code: preparing.order_code,
+          count: Enum.count(orders, &(&1.status == "preparing"))
+        }
+
+      active = Enum.find(orders, &(&1.status in ["received", "awaiting_payment"])) ->
+        %{
+          status: "received",
+          order_code: active.order_code,
+          count: Enum.count(orders, &(&1.status in ["received", "awaiting_payment"]))
+        }
+
+      true ->
+        nil
+    end
+  end
+
+  defp initial_ready_alert(orders) do
+    cutoff = DateTime.add(DateTime.utc_now(), -7200, :second)
+
+    cond do
+      ready_order = Enum.find(orders, &(&1.status == "ready")) ->
+        build_order_alert(ready_order)
+
+      recent_done =
+          Enum.find(orders, fn order ->
+            order.status in ["completed", "cancelled"] and
+                DateTime.compare(order.updated_at, cutoff) == :gt
+          end) ->
+        build_order_alert(recent_done)
+
+      true ->
+        nil
+    end
+  end
+
+  defp build_order_alert(%{status: "ready"} = order) do
+    %{
+      id: System.unique_integer([:positive]),
+      status: "ready",
+      order_code: order.order_code,
+      title: "Food is Ready!",
+      message:
+        order.ready_message ||
+          "Your Melprichi Restaurant order #{order.order_code} is freshly prepared and ready!"
+    }
+  end
+
+  defp build_order_alert(%{status: "preparing"} = order) do
+    %{
+      id: System.unique_integer([:positive]),
+      status: "preparing",
+      order_code: order.order_code,
+      title: "Kitchen Preparing Your Order",
+      message: "Our chefs are freshly preparing order #{order.order_code} right now."
+    }
+  end
+
+  defp build_order_alert(%{status: "completed"} = order) do
+    action = if order.fulfillment_type == "delivery", do: "delivered", else: "picked up"
+
+    %{
+      id: System.unique_integer([:positive]),
+      status: "completed",
+      order_code: order.order_code,
+      title: "Order Completed",
+      message: "Order #{order.order_code} has been #{action} and completed. Enjoy your meal!"
+    }
+  end
+
+  defp build_order_alert(%{status: "cancelled"} = order) do
+    reason = order.cancellation_reason || "Unable to fulfill at this time."
+
+    %{
+      id: System.unique_integer([:positive]),
+      status: "cancelled",
+      order_code: order.order_code,
+      title: "Order Cancelled",
+      message: "Order #{order.order_code} was cancelled: #{reason}"
+    }
+  end
+
+  defp build_order_alert(_order), do: nil
+
+  defp maybe_assign_order_alert(socket, nil), do: socket
+
+  defp maybe_assign_order_alert(socket, alert),
+    do: Phoenix.Component.assign(socket, :order_alert, alert)
+
+  defp maybe_clear_deleted_alert(socket, deleted_order) do
+    case socket.assigns[:order_alert] do
+      %{order_code: code} when code == deleted_order.order_code ->
+        Phoenix.Component.assign(socket, :order_alert, nil)
+
+      _ ->
+        socket
+    end
+  end
+
+  defp maybe_flash_order_status(socket, %{status: "preparing"} = order) do
+    Phoenix.LiveView.put_flash(
+      socket,
+      :info,
+      "Order #{order.order_code} is now being prepared in the kitchen!"
+    )
+  end
+
+  defp maybe_flash_order_status(socket, %{status: "ready"} = order) do
+    Phoenix.LiveView.put_flash(
+      socket,
+      :info,
+      order.ready_message || "Your Melprichi Restaurant order #{order.order_code} is READY!"
+    )
+  end
+
+  defp maybe_flash_order_status(socket, %{status: "completed"} = order) do
+    Phoenix.LiveView.put_flash(
+      socket,
+      :info,
+      "Order #{order.order_code} is completed. Enjoy your meal!"
+    )
+  end
+
+  defp maybe_flash_order_status(socket, %{status: "cancelled"} = order) do
+    reason = order.cancellation_reason || "Unable to fulfill at this time."
+
+    Phoenix.LiveView.put_flash(
+      socket,
+      :error,
+      "Order #{order.order_code} was cancelled: #{reason}"
+    )
+  end
+
+  defp maybe_flash_order_status(socket, _order), do: socket
+
+  defp maybe_push_order_sound(socket, %{status: status} = alert)
+       when status in ["preparing", "ready", "completed", "cancelled"] do
+    Phoenix.LiveView.push_event(socket, "order_status_alert", %{
+      status: alert.status,
+      order_code: alert.order_code,
+      title: alert.title,
+      message: alert.message
+    })
+  end
+
+  defp maybe_push_order_sound(socket, _), do: socket
 end

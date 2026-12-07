@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} current_nav={:about} current_user={assigns[:current_user]}>
+<Layouts.app
+  flash={@flash}
+  current_nav={:about}
+  current_user={assigns[:current_user]}
+  order_alert={assigns[:order_alert]}
+  active_order_summary={assigns[:active_order_summary]}
+>
   <%!-- Configurable Editorial Story Section --%>
   <section
     id="our-story-section"

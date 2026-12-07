@@ -11,6 +11,7 @@ defmodule RestaurantsWeb.MenuLiveTest do
     {:ok, user} =
       Customers.register_user(%{
         name: "Chileshe Mwansa",
+        username: "chileshe_menu",
         email: "chileshe-menu@example.com",
         phone: "0975550177",
         password: "password123"

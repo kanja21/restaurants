@@ -30,6 +30,14 @@ defmodule RestaurantsWeb.Layouts do
     values: [:home, :menu, :reservations, :about, :track, :admin],
     doc: "highlights the active navigation item"
 
+  attr :order_alert, :map,
+    default: nil,
+    doc: "live customer order notification alert"
+
+  attr :active_order_summary, :map,
+    default: nil,
+    doc: "summary of the signed-in customer's active order for navbar badge"
+
   slot :inner_block, required: true
 
   def app(assigns) do
@@ -79,7 +87,42 @@ defmodule RestaurantsWeb.Layouts do
                 Our Story
               </.nav_link>
               <.nav_link navigate={~p"/track"} active={@current_nav == :track} id="nav-track">
-                {if @current_user, do: "My Orders", else: "Track Order"}
+                <span class="inline-flex items-center gap-1.5">
+                  <span>{if @current_user, do: "My Orders", else: "Track Order"}</span>
+                  <span
+                    :if={@active_order_summary}
+                    id="nav-order-status-badge"
+                    class={[
+                      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em]",
+                      case @active_order_summary.status do
+                        "ready" ->
+                          "bg-[#4D5E47] text-[#FAF7F2]"
+
+                        "preparing" ->
+                          "bg-[#D97706]/20 text-[#B45309] dark:text-[#FBBF24]"
+
+                        _ ->
+                          "bg-[#B84A27]/15 text-[#B84A27] dark:text-[#E07A53]"
+                      end
+                    ]}
+                  >
+                    <span class={[
+                      "h-1.5 w-1.5 rounded-full animate-pulse",
+                      case @active_order_summary.status do
+                        "ready" -> "bg-[#FAF7F2]"
+                        "preparing" -> "bg-[#D97706]"
+                        _ -> "bg-[#B84A27]"
+                      end
+                    ]} />
+                    <span>
+                      {case @active_order_summary.status do
+                        "ready" -> "Ready!"
+                        "preparing" -> "Preparing"
+                        _ -> "Active"
+                      end}
+                    </span>
+                  </span>
+                </span>
               </.nav_link>
             </nav>
 
@@ -193,9 +236,26 @@ defmodule RestaurantsWeb.Layouts do
             </.link>
             <.link
               navigate={~p"/track"}
-              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="flex items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
             >
-              Track Order
+              <span>{if @current_user, do: "My Orders", else: "Track Order"}</span>
+              <span
+                :if={@active_order_summary}
+                class={[
+                  "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em]",
+                  case @active_order_summary.status do
+                    "ready" -> "bg-[#4D5E47] text-[#FAF7F2]"
+                    "preparing" -> "bg-[#D97706]/20 text-[#B45309] dark:text-[#FBBF24]"
+                    _ -> "bg-[#B84A27]/15 text-[#B84A27] dark:text-[#E07A53]"
+                  end
+                ]}
+              >
+                {case @active_order_summary.status do
+                  "ready" -> "Ready!"
+                  "preparing" -> "Preparing"
+                  _ -> "Active"
+                end}
+              </span>
             </.link>
           </div>
           <div class="flex items-center justify-between pt-3 border-t border-[#E7DFD3] dark:border-[#2E2722]">
@@ -227,6 +287,143 @@ defmodule RestaurantsWeb.Layouts do
           </div>
         </div>
       </header>
+
+      <%!-- Global Live Order Notification Banner (visible on every page except /track which shows its own full banner) --%>
+      <div
+        :if={@order_alert && @current_nav != :track}
+        id="global-order-notification-banner"
+        role="status"
+        aria-live="assertive"
+        class={[
+          "border-b transition-all",
+          case @order_alert.status do
+            "ready" ->
+              "border-[#4D5E47]/40 bg-[#4D5E47] text-[#FAF7F2]"
+
+            "preparing" ->
+              "border-[#D97706]/35 bg-[#FEF3C7] text-[#78350F] dark:bg-[#2C2012] dark:text-[#FDE68A]"
+
+            "completed" ->
+              "border-[#15803D]/35 bg-[#DCFCE7] text-[#14532D] dark:bg-[#13261B] dark:text-[#86EFAC]"
+
+            "cancelled" ->
+              "border-[#B91C1C]/35 bg-[#FEE2E2] text-[#7F1D1D] dark:bg-[#2A1414] dark:text-[#FECACA]"
+
+            _ ->
+              "border-[#E7DFD3] bg-[#F5EFE6] text-[#1C1917]"
+          end
+        ]}
+      >
+        <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class={[
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+              case @order_alert.status do
+                "ready" -> "bg-white/20 text-white"
+                "preparing" -> "bg-[#D97706] text-white"
+                "completed" -> "bg-[#15803D] text-white"
+                "cancelled" -> "bg-[#B91C1C] text-white"
+                _ -> "bg-[#B84A27] text-white"
+              end
+            ]}>
+              <.icon
+                name={
+                  case @order_alert.status do
+                    "ready" -> "hero-bell-alert"
+                    "preparing" -> "hero-fire"
+                    "completed" -> "hero-check-badge"
+                    "cancelled" -> "hero-x-circle"
+                    _ -> "hero-bell"
+                  end
+                }
+                class="size-5"
+              />
+            </span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold uppercase tracking-[0.16em]">
+                {@order_alert.title} &middot; {@order_alert.order_code}
+              </p>
+              <p class="text-sm font-medium leading-snug">
+                {@order_alert.message}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <.link
+              id="global-order-alert-track-link"
+              navigate={~p"/track/#{@order_alert.order_code}"}
+              class={[
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
+                if(@order_alert.status == "ready",
+                  do: "bg-[#FAF7F2] text-[#1C1917] hover:bg-white",
+                  else:
+                    "bg-[#1C1917] text-[#FAF7F2] hover:bg-[#B84A27] dark:bg-white/15 dark:hover:bg-white/25"
+                )
+              ]}
+            >
+              <span>View Order</span>
+              <.icon name="hero-arrow-right-micro" class="size-3.5" />
+            </.link>
+            <button
+              type="button"
+              id="dismiss-global-order-alert"
+              phx-click="dismiss_order_alert"
+              aria-label="Dismiss notification"
+              class="rounded-full p-1.5 opacity-75 hover:opacity-100 cursor-pointer"
+            >
+              <.icon name="hero-x-mark" class="size-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <%!-- Client-side live sound alert listener for signed-in customers --%>
+      <div
+        :if={@current_user}
+        id="user-order-alert-listener"
+        phx-hook=".OrderAlertSound"
+        class="hidden"
+      />
+      <script :type={Phoenix.LiveView.ColocatedHook} name=".OrderAlertSound">
+        export default {
+          mounted() {
+            this.handleEvent("order_status_alert", ({ status }) => {
+              this.playChime(status)
+            })
+          },
+          playChime(status) {
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext
+              if (!AudioCtx) return
+              const ctx = new AudioCtx()
+              const now = ctx.currentTime
+              const notes =
+                status === "ready" || status === "completed"
+                  ? [587.33, 880.0]
+                  : status === "cancelled"
+                    ? [440.0, 329.63]
+                    : [523.25]
+
+              notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator()
+                const gain = ctx.createGain()
+                osc.type = "sine"
+                osc.frequency.setValueAtTime(freq, now + i * 0.14)
+                gain.gain.setValueAtTime(0.0001, now + i * 0.14)
+                gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.02)
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.35)
+                osc.connect(gain)
+                gain.connect(ctx.destination)
+                osc.start(now + i * 0.14)
+                osc.stop(now + i * 0.14 + 0.38)
+              })
+            } catch (_err) {
+              // Ignore browser autoplay restrictions silently
+            }
+          }
+        }
+      </script>
 
       <main class="flex-1">
         {render_slot(@inner_block)}

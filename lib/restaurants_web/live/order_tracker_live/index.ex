@@ -26,12 +26,6 @@ defmodule RestaurantsWeb.OrderTrackerLive.Index do
           {nil, false}
       end
 
-    if connected?(socket) do
-      Enum.each(user_orders, fn order ->
-        Orders.subscribe_order(order.order_code)
-      end)
-    end
-
     {:ok,
      socket
      |> assign(:page_title, "My Orders & Live Tracking")
@@ -49,27 +43,41 @@ defmodule RestaurantsWeb.OrderTrackerLive.Index do
       user_orders = Orders.list_orders_for_user(current_user.id)
 
       selected =
-        if socket.assigns.order && socket.assigns.order.id == updated_order.id do
-          updated_order
-        else
-          socket.assigns.order
+        cond do
+          socket.assigns.order && socket.assigns.order.id == updated_order.id ->
+            updated_order
+
+          is_nil(socket.assigns.order) ->
+            updated_order
+
+          true ->
+            socket.assigns.order
         end
 
-      socket =
-        socket
-        |> assign(:user_orders, user_orders)
-        |> assign(:order, selected)
-        |> maybe_flash_ready(updated_order)
-
-      {:noreply, socket}
+      {:noreply,
+       socket
+       |> assign(:user_orders, user_orders)
+       |> assign(:order, selected)}
     else
       {:noreply, socket}
     end
   end
 
   @impl true
-  def handle_info({:order_created, _order}, socket) do
-    {:noreply, socket}
+  def handle_info({:order_created, new_order}, socket) do
+    current_user = socket.assigns.current_user
+
+    if new_order.user_id == current_user.id do
+      user_orders = Orders.list_orders_for_user(current_user.id)
+      selected = socket.assigns.order || new_order
+
+      {:noreply,
+       socket
+       |> assign(:user_orders, user_orders)
+       |> assign(:order, selected)}
+    else
+      {:noreply, socket}
+    end
   end
 
   @impl true
@@ -114,21 +122,6 @@ defmodule RestaurantsWeb.OrderTrackerLive.Index do
      |> assign(:order, order)
      |> assign(:access_denied?, is_nil(order))}
   end
-
-  defp maybe_flash_ready(socket, %{status: "ready"} = order) do
-    put_flash(
-      socket,
-      :info,
-      order.ready_message || "Your Melprichi Restaurant order #{order.order_code} is READY!"
-    )
-  end
-
-  defp maybe_flash_ready(socket, %{status: "cancelled"} = order) do
-    reason = order.cancellation_reason || "Unable to fulfill at this time."
-    put_flash(socket, :error, "Order #{order.order_code} was cancelled: #{reason}")
-  end
-
-  defp maybe_flash_ready(socket, _order), do: socket
 
   defp step_completed?(status, step) do
     rank = %{

@@ -14,6 +14,7 @@ defmodule RestaurantsWeb.AdminLiveTest do
     {:ok, admin} =
       Accounts.register_admin_user(%{
         name: "Melprichi Owner",
+        username: "admin_live",
         email: "admin-live@melprichi.com",
         password: "melprichi2026"
       })
@@ -21,6 +22,7 @@ defmodule RestaurantsWeb.AdminLiveTest do
     {:ok, customer} =
       Customers.register_user(%{
         name: "Chileshe Mwansa",
+        username: "chileshe_m",
         email: "chileshe@example.com",
         phone: "0975550199",
         password: "password123"
@@ -68,9 +70,11 @@ defmodule RestaurantsWeb.AdminLiveTest do
          admin_conn: admin_conn,
          order: order
        } do
-    # The customer who placed the order opens their private live order tracker
+    # The customer who placed the order opens their private live order tracker and /menu
     {:ok, tracker_view, _html} = live(customer_conn, ~p"/track/#{order.order_code}")
+    {:ok, menu_view, _html} = live(customer_conn, ~p"/menu")
     refute has_element?(tracker_view, "#food-ready-banner")
+    refute has_element?(menu_view, "#global-order-notification-banner")
 
     # Authenticated owner opens /admin dashboard and sees the order
     {:ok, admin_view, _html} = live(admin_conn, ~p"/admin")
@@ -86,9 +90,20 @@ defmodule RestaurantsWeb.AdminLiveTest do
       subject: "Your Melprichi Restaurant Order #{order.order_code} is Ready!"
     )
 
-    # Client's live tracker updates immediately via PubSub
+    # Client's live tracker and /menu page both update immediately via PubSub
     assert has_element?(tracker_view, "#food-ready-banner")
     assert element(tracker_view, "#tracker-status-pill") |> render() =~ "Food is Ready!"
+    assert has_element?(menu_view, "#global-order-notification-banner")
+    assert element(menu_view, "#global-order-notification-banner") |> render() =~ "Food is Ready!"
+
+    # Kitchen clicks "Mark Completed (Picked Up / Delivered)"
+    admin_view |> element("#complete-order-#{order.id}") |> render_click()
+
+    assert has_element?(tracker_view, "#order-completed-banner")
+    assert element(tracker_view, "#tracker-status-pill") |> render() =~ "Completed"
+
+    assert element(menu_view, "#global-order-notification-banner") |> render() =~
+             "Order Completed"
   end
 
   test "updates existing dish prices in ZMW and reflects immediately on public menu", %{
@@ -363,6 +378,7 @@ defmodule RestaurantsWeb.AdminLiveTest do
     {:ok, new_user} =
       Customers.register_user(%{
         name: "Lombe Tembo",
+        username: "lombe_t",
         email: "lombe@example.com",
         phone: "0965550333",
         password: "password123"

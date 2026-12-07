@@ -11,6 +11,7 @@ defmodule RestaurantsWeb.OrderTrackerLiveTest do
     {:ok, user_a} =
       Customers.register_user(%{
         name: "Alice Banda",
+        username: "alice_banda",
         email: "alice@example.com",
         phone: "0975550101",
         password: "password123"
@@ -19,6 +20,7 @@ defmodule RestaurantsWeb.OrderTrackerLiveTest do
     {:ok, user_b} =
       Customers.register_user(%{
         name: "Bob Phiri",
+        username: "bob_phiri",
         email: "bob@example.com",
         phone: "0965550202",
         password: "password123"
@@ -81,5 +83,80 @@ defmodule RestaurantsWeb.OrderTrackerLiveTest do
 
     assert has_element?(view_b, "#order-not-found")
     refute has_element?(view_b, "#live-order-status-card")
+  end
+
+  test "customer sees live preparing and completed banners and alerts on /track", %{
+    conn: conn,
+    user_a: user_a,
+    order_a: order_a
+  } do
+    {:ok, view, _html} = live(log_in_user(conn, user_a), ~p"/track")
+
+    refute has_element?(view, "#order-preparing-banner")
+    refute has_element?(view, "#order-completed-banner")
+
+    # Kitchen starts preparing the order
+    {:ok, preparing_order} = Orders.update_order_status(order_a, "preparing")
+
+    assert has_element?(view, "#order-preparing-banner")
+    assert element(view, "#tracker-status-pill") |> render() =~ "Kitchen Preparing"
+    assert element(view, "#tracker-step-preparing") |> render() =~ "In Progress"
+    assert render(view) =~ "now being prepared in the kitchen"
+
+    # Kitchen marks the order as ready, then completed
+    {:ok, ready_order} = Orders.mark_order_ready_and_notify(preparing_order)
+    assert has_element?(view, "#food-ready-banner")
+    refute has_element?(view, "#order-preparing-banner")
+
+    {:ok, _completed_order} = Orders.update_order_status(ready_order, "completed")
+
+    assert has_element?(view, "#order-completed-banner")
+    refute has_element?(view, "#food-ready-banner")
+    assert element(view, "#tracker-status-pill") |> render() =~ "Completed"
+    assert element(view, "#tracker-step-completed") |> render() =~ "Done"
+    assert render(view) =~ "is completed. Enjoy your meal!"
+  end
+
+  test "customer browsing /menu or / gets real-time order notifications and navbar badge when food is preparing, ready, or completed",
+       %{
+         conn: conn,
+         user_a: user_a,
+         order_a: order_a
+       } do
+    # User is browsing the home page (not /track)
+    {:ok, home_view, _html} = live(log_in_user(conn, user_a), ~p"/")
+    assert has_element?(home_view, "#nav-order-status-badge")
+    refute has_element?(home_view, "#global-order-notification-banner")
+
+    # Kitchen marks order preparing -> live banner & navbar badge update on /
+    {:ok, prep_order} = Orders.update_order_status(order_a, "preparing")
+    assert has_element?(home_view, "#global-order-notification-banner")
+
+    assert element(home_view, "#global-order-notification-banner") |> render() =~
+             "Kitchen Preparing Your Order"
+
+    assert element(home_view, "#nav-order-status-badge") |> render() =~ "Preparing"
+
+    # Kitchen marks order ready -> live banner updates to Food is Ready!
+    {:ok, ready_order} = Orders.mark_order_ready_and_notify(prep_order)
+    assert element(home_view, "#global-order-notification-banner") |> render() =~ "Food is Ready!"
+    assert element(home_view, "#nav-order-status-badge") |> render() =~ "Ready!"
+
+    # Even if the customer opens /menu fresh while food is ready, they immediately see the Ready banner
+    {:ok, menu_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/menu")
+    assert has_element?(menu_view, "#global-order-notification-banner")
+    assert element(menu_view, "#global-order-notification-banner") |> render() =~ "Food is Ready!"
+
+    # Kitchen marks order completed -> live banner notifies customer on both pages
+    {:ok, _completed} = Orders.update_order_status(ready_order, "completed")
+
+    assert element(home_view, "#global-order-notification-banner") |> render() =~
+             "Order Completed"
+
+    refute has_element?(home_view, "#nav-order-status-badge")
+
+    # Customer can dismiss the banner
+    home_view |> element("#dismiss-global-order-alert") |> render_click()
+    refute has_element?(home_view, "#global-order-notification-banner")
   end
 end

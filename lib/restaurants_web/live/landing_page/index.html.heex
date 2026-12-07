@@ -1,4 +1,10 @@
-<Layouts.app flash={@flash} current_nav={:home} current_user={assigns[:current_user]}>
+<Layouts.app
+  flash={@flash}
+  current_nav={:home}
+  current_user={assigns[:current_user]}
+  order_alert={assigns[:order_alert]}
+  active_order_summary={assigns[:active_order_summary]}
+>
   <%!-- Main Full-Bleed Hero Carousel --%>
   <% active_slide = Enum.at(@carousel_slides, @carousel_index) %>
   <section id="hero-section" class="relative overflow-hidden bg-[#120E0B] text-[#FAF7F2]">

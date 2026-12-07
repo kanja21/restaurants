@@ -13,6 +13,7 @@ defmodule Restaurants.Customers.User do
 
   schema "users" do
     field :name, :string
+    field :username, :string
     field :email, :string
     field :phone, :string
     field :password, :string, virtual: true, redact: true
@@ -26,15 +27,22 @@ defmodule Restaurants.Customers.User do
   @doc false
   def registration_changeset(user, attrs) do
     user
-    |> cast(attrs, [:name, :email, :phone, :password])
-    |> validate_required([:name, :email, :phone, :password])
+    |> cast(attrs, [:name, :username, :email, :phone, :password])
+    |> validate_required([:name, :username, :email, :phone, :password])
+    |> update_change(:username, &(&1 |> String.trim() |> String.downcase()))
     |> update_change(:email, &(&1 |> String.trim() |> String.downcase()))
     |> validate_length(:name, min: 2, max: 120)
+    |> validate_length(:username, min: 3, max: 30)
+    |> validate_format(:username, ~r/^[a-z0-9][a-z0-9._-]*$/,
+      message:
+        "must start with a letter or number and only contain letters, numbers, '.', '_' or '-'"
+    )
     |> validate_format(:email, ~r/^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       message: "must be a valid email address"
     )
     |> validate_length(:phone, min: 7, max: 30)
     |> validate_length(:password, min: 6, max: 72)
+    |> unique_constraint(:username, message: "this username is already taken")
     |> unique_constraint(:email, message: "an account with this email already exists")
     |> put_password_hash()
   end

@@ -1,5 +1,4 @@
 import Config
-
 # Configure your database
 config :restaurants, Restaurants.Repo,
   username: "postgres",

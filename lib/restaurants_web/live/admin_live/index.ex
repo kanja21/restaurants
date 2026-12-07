@@ -159,7 +159,7 @@ defmodule RestaurantsWeb.AdminLive.Index do
     {:noreply,
      socket
      |> assign(:customer_stats, Customers.customer_stats())
-     |> put_flash(:info, "New customer registered: #{user.name} (#{user.email})!")}
+     |> put_flash(:info, "New customer registered: #{user.name} (@#{user.username})!")}
   end
 
   @impl true
