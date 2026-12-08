@@ -369,7 +369,8 @@ defmodule RestaurantsWeb.Layouts do
               type="button"
               id="dismiss-global-order-alert"
               phx-click="dismiss_order_alert"
-              aria-label="Dismiss notification"
+              aria-label="Close notification"
+              title="Close notification"
               class="rounded-full p-1.5 opacity-75 hover:opacity-100 cursor-pointer"
             >
               <.icon name="hero-x-mark" class="size-4" />

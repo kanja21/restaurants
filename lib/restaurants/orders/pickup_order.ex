@@ -45,6 +45,7 @@ defmodule Restaurants.Orders.PickupOrder do
     field :ready_message, :string
     field :cancellation_reason, :string
     field :cancelled_at, :utc_datetime
+    field :alert_dismissed_status, :string
 
     belongs_to :user, User
     has_many :items, PickupOrderItem

@@ -151,7 +151,9 @@ defmodule RestaurantsWeb.UserAuth do
       %{id: user_id} when updated_order.user_id == user_id ->
         orders = Orders.list_orders_for_user(user_id)
         summary = active_order_summary(orders)
-        alert = build_order_alert(updated_order)
+
+        alert =
+          if alert_dismissed?(updated_order), do: nil, else: build_order_alert(updated_order)
 
         socket =
           socket
@@ -203,9 +205,29 @@ defmodule RestaurantsWeb.UserAuth do
     end
   end
 
+  defp handle_user_order_info({:order_alert_dismissed, dismissed_order}, socket) do
+    socket =
+      case socket.assigns[:order_alert] do
+        %{order_code: code, status: status}
+        when code == dismissed_order.order_code and
+               status == dismissed_order.alert_dismissed_status ->
+          Phoenix.Component.assign(socket, :order_alert, nil)
+
+        _ ->
+          socket
+      end
+
+    {:halt, socket}
+  end
+
   defp handle_user_order_info(_msg, socket), do: {:cont, socket}
 
   defp handle_user_order_event("dismiss_order_alert", _params, socket) do
+    with %{id: user_id} <- socket.assigns[:current_user],
+         %{order_code: order_code, status: status} <- socket.assigns[:order_alert] do
+      _ = Orders.dismiss_order_alert(user_id, order_code, status)
+    end
+
     {:halt, Phoenix.Component.assign(socket, :order_alert, nil)}
   end
 
@@ -247,12 +269,16 @@ defmodule RestaurantsWeb.UserAuth do
     cutoff = DateTime.add(DateTime.utc_now(), -7200, :second)
 
     cond do
-      ready_order = Enum.find(orders, &(&1.status == "ready")) ->
+      ready_order =
+          Enum.find(orders, fn order ->
+            order.status == "ready" and not alert_dismissed?(order)
+          end) ->
         build_order_alert(ready_order)
 
       recent_done =
           Enum.find(orders, fn order ->
             order.status in ["completed", "cancelled"] and
+              not alert_dismissed?(order) and
                 DateTime.compare(order.updated_at, cutoff) == :gt
           end) ->
         build_order_alert(recent_done)
@@ -260,6 +286,10 @@ defmodule RestaurantsWeb.UserAuth do
       true ->
         nil
     end
+  end
+
+  defp alert_dismissed?(order) do
+    is_binary(order.alert_dismissed_status) and order.alert_dismissed_status == order.status
   end
 
   defp build_order_alert(%{status: "ready"} = order) do

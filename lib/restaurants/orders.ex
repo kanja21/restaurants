@@ -337,7 +337,11 @@ defmodule Restaurants.Orders do
   """
   def confirm_mobile_money_payment(%PickupOrder{} = order) do
     order
-    |> Ecto.Changeset.change(payment_status: "paid", status: "preparing")
+    |> Ecto.Changeset.change(
+      payment_status: "paid",
+      status: "preparing",
+      alert_dismissed_status: nil
+    )
     |> Repo.update()
     |> case do
       {:ok, updated} ->
@@ -355,7 +359,7 @@ defmodule Restaurants.Orders do
   def update_order_status(%PickupOrder{} = order, status)
       when status in ~w(awaiting_payment received preparing ready completed) do
     order
-    |> Ecto.Changeset.change(status: status)
+    |> Ecto.Changeset.change(status: status, alert_dismissed_status: nil)
     |> Repo.update()
     |> case do
       {:ok, updated} ->
@@ -386,7 +390,8 @@ defmodule Restaurants.Orders do
       status: "ready",
       ready_at: order.ready_at || now,
       client_notified_at: now,
-      ready_message: message
+      ready_message: message,
+      alert_dismissed_status: nil
     )
     |> Repo.update()
     |> case do
@@ -425,7 +430,8 @@ defmodule Restaurants.Orders do
       |> Ecto.Changeset.change(
         status: "cancelled",
         cancellation_reason: trimmed,
-        cancelled_at: now
+        cancelled_at: now,
+        alert_dismissed_status: nil
       )
       |> Repo.update()
       |> case do
@@ -443,6 +449,38 @@ defmodule Restaurants.Orders do
   def cancel_order_with_reason(%PickupOrder{} = order, _) do
     cancel_order_with_reason(order, "")
   end
+
+  @doc """
+  Persists that the customer has closed the notification banner for the given order status
+  so it does not reappear on subsequent navigations, reloads, or other tabs.
+  """
+  def dismiss_order_alert(user_id, order_code, status)
+      when is_integer(user_id) and is_binary(order_code) and is_binary(status) do
+    case get_user_order_by_code(user_id, order_code) do
+      nil ->
+        {:error, :not_found}
+
+      order ->
+        order
+        |> Ecto.Changeset.change(alert_dismissed_status: status)
+        |> Repo.update()
+        |> case do
+          {:ok, updated} ->
+            Phoenix.PubSub.broadcast(
+              Restaurants.PubSub,
+              user_orders_topic(user_id),
+              {:order_alert_dismissed, updated}
+            )
+
+            {:ok, updated}
+
+          {:error, changeset} ->
+            {:error, changeset}
+        end
+    end
+  end
+
+  def dismiss_order_alert(_, _, _), do: {:error, :invalid}
 
   @doc """
   Permanently deletes an order (and its line items) and broadcasts `:order_deleted`.

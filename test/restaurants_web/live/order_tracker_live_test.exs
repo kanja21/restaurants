@@ -155,8 +155,52 @@ defmodule RestaurantsWeb.OrderTrackerLiveTest do
 
     refute has_element?(home_view, "#nav-order-status-badge")
 
-    # Customer can dismiss the banner
+    # Customer can dismiss the banner and it stays closed across navigations, reloads, and other tabs
     home_view |> element("#dismiss-global-order-alert") |> render_click()
     refute has_element?(home_view, "#global-order-notification-banner")
+    refute has_element?(menu_view, "#global-order-notification-banner")
+
+    {:ok, fresh_home_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/")
+    refute has_element?(fresh_home_view, "#global-order-notification-banner")
+
+    {:ok, fresh_menu_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/menu")
+    refute has_element?(fresh_menu_view, "#global-order-notification-banner")
+  end
+
+  test "closing a ready notification keeps it closed until the order changes to a new status", %{
+    conn: conn,
+    user_a: user_a,
+    order_a: order_a
+  } do
+    {:ok, ready_order} = Orders.mark_order_ready_and_notify(order_a)
+
+    # Customer sees the ready notification on / and closes it
+    {:ok, home_view, _html} = live(log_in_user(conn, user_a), ~p"/")
+    assert has_element?(home_view, "#global-order-notification-banner")
+    assert element(home_view, "#global-order-notification-banner") |> render() =~ "Food is Ready!"
+
+    home_view |> element("#dismiss-global-order-alert") |> render_click()
+    refute has_element?(home_view, "#global-order-notification-banner")
+
+    # Navigating to another page or refreshing does NOT bring the closed ready notification back
+    {:ok, menu_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/menu")
+    refute has_element?(menu_view, "#global-order-notification-banner")
+
+    {:ok, about_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/about")
+    refute has_element?(about_view, "#global-order-notification-banner")
+
+    # If the kitchen moves the order to a brand-new status (completed), the new notification appears
+    {:ok, _completed} = Orders.update_order_status(ready_order, "completed")
+    assert has_element?(menu_view, "#global-order-notification-banner")
+
+    assert element(menu_view, "#global-order-notification-banner") |> render() =~
+             "Order Completed"
+
+    # Closing the completed notification keeps it closed permanently as well
+    menu_view |> element("#dismiss-global-order-alert") |> render_click()
+    refute has_element?(menu_view, "#global-order-notification-banner")
+
+    {:ok, reloaded_view, _html} = live(log_in_user(build_conn(), user_a), ~p"/")
+    refute has_element?(reloaded_view, "#global-order-notification-banner")
   end
 end
