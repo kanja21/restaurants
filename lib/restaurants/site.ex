@@ -28,19 +28,121 @@ defmodule Restaurants.Site do
     facebook_url: nil,
     whatsapp_url: nil,
     copyright_text: "Melprichi Restaurant. All rights reserved.",
-    bottom_note: "Crafted over live white oak · Melprichi Hospitality"
+    bottom_note: "Crafted over live white oak · Melprichi Hospitality",
+    logo_path: nil
   }
 
   @doc """
-  Returns the saved `%FooterSetting{}` or a default struct when none has been customized yet.
+  Returns the saved `%FooterSetting{}` (without loading binary logo bytes)
+  or a default struct when none has been customized yet.
   """
   def get_footer_settings do
-    case Repo.one(from f in FooterSetting, order_by: [asc: f.id], limit: 1) do
+    query =
+      from f in FooterSetting,
+        order_by: [asc: f.id],
+        limit: 1,
+        select: %FooterSetting{
+          id: f.id,
+          brand_name: f.brand_name,
+          tagline: f.tagline,
+          hours_title: f.hours_title,
+          opening_hours: f.opening_hours,
+          visit_title: f.visit_title,
+          address: f.address,
+          phone: f.phone,
+          email: f.email,
+          explore_title: f.explore_title,
+          show_explore_links: f.show_explore_links,
+          instagram_url: f.instagram_url,
+          facebook_url: f.facebook_url,
+          whatsapp_url: f.whatsapp_url,
+          copyright_text: f.copyright_text,
+          bottom_note: f.bottom_note,
+          logo_path: f.logo_path,
+          inserted_at: f.inserted_at,
+          updated_at: f.updated_at
+        }
+
+    case Repo.one(query) do
       %FooterSetting{} = footer ->
         footer
 
       nil ->
         struct(FooterSetting, @default_footer_attrs)
+    end
+  end
+
+  @doc """
+  Returns `{binary, content_type}` for the currently uploaded site logo, or `nil`.
+  """
+  def get_site_logo do
+    query =
+      from f in FooterSetting,
+        where: not is_nil(f.logo_data),
+        order_by: [asc: f.id],
+        limit: 1,
+        select: {f.logo_data, f.logo_content_type}
+
+    Repo.one(query)
+  end
+
+  @doc """
+  Saves an uploaded logo image binary into PostgreSQL and updates the cache-busted `logo_path`.
+  """
+  def save_logo(binary, client_name) when is_binary(binary) and is_binary(client_name) do
+    content_type = content_type_for_filename(client_name)
+    logo_path = "/site/logo?v=#{System.system_time(:millisecond)}"
+
+    record =
+      case Repo.one(from f in FooterSetting, order_by: [asc: f.id], limit: 1) do
+        %FooterSetting{} = existing ->
+          existing
+
+        nil ->
+          %FooterSetting{}
+          |> FooterSetting.changeset(@default_footer_attrs)
+          |> Repo.insert!()
+      end
+
+    record
+    |> Ecto.Changeset.change(
+      logo_data: binary,
+      logo_content_type: content_type,
+      logo_path: logo_path
+    )
+    |> Repo.update()
+    |> case do
+      {:ok, updated} -> {:ok, %{updated | logo_data: nil}}
+      error -> error
+    end
+  end
+
+  @doc """
+  Removes the uploaded site logo so the layout falls back to the default brand emblem.
+  """
+  def remove_logo do
+    case Repo.one(from f in FooterSetting, order_by: [asc: f.id], limit: 1) do
+      %FooterSetting{} = existing ->
+        existing
+        |> Ecto.Changeset.change(logo_data: nil, logo_content_type: nil, logo_path: nil)
+        |> Repo.update()
+        |> case do
+          {:ok, updated} -> {:ok, %{updated | logo_data: nil}}
+          error -> error
+        end
+
+      nil ->
+        {:ok, get_footer_settings()}
+    end
+  end
+
+  defp content_type_for_filename(filename) do
+    case filename |> Path.extname() |> String.downcase() do
+      ".png" -> "image/png"
+      ".webp" -> "image/webp"
+      ".gif" -> "image/gif"
+      ".avif" -> "image/avif"
+      _ -> "image/jpeg"
     end
   end
 
@@ -60,13 +162,18 @@ defmodule Restaurants.Site do
         existing
         |> FooterSetting.changeset(attrs)
         |> Repo.update()
+        |> strip_logo_binary()
 
       nil ->
         %FooterSetting{}
         |> FooterSetting.changeset(attrs)
         |> Repo.insert()
+        |> strip_logo_binary()
     end
   end
+
+  defp strip_logo_binary({:ok, %FooterSetting{} = footer}), do: {:ok, %{footer | logo_data: nil}}
+  defp strip_logo_binary(other), do: other
 
   @doc """
   Resets the saved footer settings back to the default Melprichi Restaurant values.

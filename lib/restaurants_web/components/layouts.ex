@@ -69,12 +69,27 @@ defmodule RestaurantsWeb.Layouts do
               navigate={~p"/"}
               class="group flex items-center gap-3 focus:outline-none"
             >
-              <span class="flex h-10 w-10 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53]/30 dark:bg-[#E07A53]/10 dark:text-[#E07A53] transition-transform duration-300 group-hover:scale-105">
-                <.icon name="hero-fire" class="size-5" />
-              </span>
+              <%= if Site.present?(@footer.logo_path) do %>
+                <img
+                  id="nav-brand-logo"
+                  src={@footer.logo_path}
+                  alt={@footer.brand_name}
+                  class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] shadow-xs transition-transform duration-300 group-hover:scale-105"
+                />
+              <% else %>
+                <span
+                  id="nav-brand-fallback-icon"
+                  class="flex h-10 w-10 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53]/30 dark:bg-[#E07A53]/10 dark:text-[#E07A53] transition-transform duration-300 group-hover:scale-105"
+                >
+                  <.icon name="hero-fire" class="size-5" />
+                </span>
+              <% end %>
               <div class="flex flex-col">
-                <span class="font-editorial text-xl tracking-tight font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
-                  Melprichi Restaurant
+                <span
+                  id="nav-brand-name"
+                  class="font-editorial text-xl tracking-tight font-semibold text-[#1C1917] dark:text-[#F5EFE6]"
+                >
+                  {@footer.brand_name}
                 </span>
                 <span class="text-[10px] uppercase tracking-[0.26em] text-[#78716C] dark:text-[#A89F91]">
                   Wood-Fired Kitchen
@@ -455,9 +470,21 @@ defmodule RestaurantsWeb.Layouts do
           ]}>
             <div class="space-y-4">
               <div class="flex items-center gap-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53]">
-                  <.icon name="hero-fire" class="size-4" />
-                </span>
+                <%= if Site.present?(@footer.logo_path) do %>
+                  <img
+                    id="footer-brand-logo"
+                    src={@footer.logo_path}
+                    alt={@footer.brand_name}
+                    class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] shadow-xs"
+                  />
+                <% else %>
+                  <span
+                    id="footer-brand-fallback-icon"
+                    class="flex h-9 w-9 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53]"
+                  >
+                    <.icon name="hero-fire" class="size-4" />
+                  </span>
+                <% end %>
                 <span
                   id="footer-brand-name"
                   class="font-editorial text-xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]"

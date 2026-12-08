@@ -121,6 +121,12 @@ defmodule RestaurantsWeb.AdminLive.Index do
        max_entries: 1,
        max_file_size: 15_000_000,
        auto_upload: true
+     )
+     |> allow_upload(:site_logo,
+       accept: ~w(.jpg .jpeg .png .webp .gif .avif),
+       max_entries: 1,
+       max_file_size: 5_000_000,
+       auto_upload: true
      )}
   end
 
@@ -824,6 +830,50 @@ defmodule RestaurantsWeb.AdminLive.Index do
   end
 
   @impl true
+  def handle_event("validate_logo", _params, socket) do
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_event("save_logo", _params, socket) do
+    uploaded =
+      consume_uploaded_entries(socket, :site_logo, fn %{path: tmp_path}, entry ->
+        {:ok, {File.read!(tmp_path), entry.client_name}}
+      end)
+
+    case uploaded do
+      [{binary, client_name} | _] ->
+        case Site.save_logo(binary, client_name) do
+          {:ok, updated_footer} ->
+            {:noreply,
+             socket
+             |> assign(:footer_settings, updated_footer)
+             |> assign(:footer_preview, updated_footer)
+             |> assign(:footer_form, to_form(Site.change_footer_settings(updated_footer)))
+             |> put_flash(:info, "Restaurant logo uploaded and published across the website!")}
+
+          {:error, _changeset} ->
+            {:noreply, put_flash(socket, :error, "Could not save logo image. Please try again.")}
+        end
+
+      [] ->
+        {:noreply, put_flash(socket, :error, "Please choose a logo image file to upload.")}
+    end
+  end
+
+  @impl true
+  def handle_event("remove_logo", _params, socket) do
+    {:ok, updated_footer} = Site.remove_logo()
+
+    {:noreply,
+     socket
+     |> assign(:footer_settings, updated_footer)
+     |> assign(:footer_preview, updated_footer)
+     |> assign(:footer_form, to_form(Site.change_footer_settings(updated_footer)))
+     |> put_flash(:info, "Logo removed. Restored the default restaurant emblem.")}
+  end
+
+  @impl true
   def handle_event("cancel_upload", %{"ref" => ref, "upload" => upload_name}, socket) do
     upload_atom =
       case upload_name do
@@ -831,6 +881,7 @@ defmodule RestaurantsWeb.AdminLive.Index do
         "replace_dish_image" -> :replace_dish_image
         "site_image" -> :site_image
         "story_image" -> :story_image
+        "site_logo" -> :site_logo
       end
 
     {:noreply, cancel_upload(socket, upload_atom, ref)}

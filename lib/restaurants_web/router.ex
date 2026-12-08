@@ -22,6 +22,10 @@ defmodule RestaurantsWeb.Router do
   end
 
   scope "/", RestaurantsWeb do
+    get "/site/logo", BrandingController, :logo
+  end
+
+  scope "/", RestaurantsWeb do
     pipe_through [:browser, :redirect_if_user_is_authenticated]
 
     get "/register", UserRegistrationController, :new

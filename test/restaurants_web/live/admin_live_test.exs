@@ -498,4 +498,61 @@ defmodule RestaurantsWeb.AdminLiveTest do
     assert has_element?(menu_view, "#footer-explore")
     refute has_element?(menu_view, "#footer-social-links")
   end
+
+  test "uploads and removes a configurable restaurant logo photo shown in header and footer", %{
+    conn: conn,
+    admin_conn: admin_conn
+  } do
+    # Initially no custom logo is set -> fallback emblem is rendered and /site/logo returns 404
+    {:ok, initial_home, _html} = live(conn, ~p"/")
+    assert has_element?(initial_home, "#nav-brand-fallback-icon")
+    assert has_element?(initial_home, "#footer-brand-fallback-icon")
+    refute has_element?(initial_home, "#nav-brand-logo")
+    assert get(conn, ~p"/site/logo").status == 404
+
+    # Admin opens Logo & Footer tab and uploads a custom logo image
+    {:ok, admin_view, _html} = live(admin_conn, ~p"/admin")
+    admin_view |> element("#admin-tab-footer") |> render_click()
+    assert has_element?(admin_view, "#logo-upload-form")
+
+    sample_jpg = File.read!("priv/static/images/chef-hearth.jpg")
+
+    logo_upload =
+      file_input(admin_view, "#logo-upload-form", :site_logo, [
+        %{
+          name: "melprichi-logo.jpg",
+          content: sample_jpg,
+          type: "image/jpeg"
+        }
+      ])
+
+    assert render_upload(logo_upload, "melprichi-logo.jpg") =~ "Ready to save"
+    admin_view |> element("#logo-upload-form") |> render_submit()
+
+    assert has_element?(admin_view, "#admin-current-logo-img")
+    assert has_element?(admin_view, "#remove-logo-btn")
+
+    # Public pages immediately display the uploaded logo in both header and footer
+    {:ok, home_view, _html} = live(conn, ~p"/")
+    assert has_element?(home_view, "#nav-brand-logo")
+    assert has_element?(home_view, "#footer-brand-logo")
+    refute has_element?(home_view, "#nav-brand-fallback-icon")
+
+    # /site/logo serves the exact uploaded image bytes
+    logo_resp = get(conn, ~p"/site/logo")
+    assert logo_resp.status == 200
+    assert get_resp_header(logo_resp, "content-type") == ["image/jpeg"]
+    assert logo_resp.resp_body == sample_jpg
+
+    # Removing the logo restores the default emblem
+    admin_view |> element("#remove-logo-btn") |> render_click()
+    refute has_element?(admin_view, "#admin-current-logo-img")
+    refute has_element?(admin_view, "#remove-logo-btn")
+
+    {:ok, after_remove_view, _html} = live(conn, ~p"/")
+    assert has_element?(after_remove_view, "#nav-brand-fallback-icon")
+    assert has_element?(after_remove_view, "#footer-brand-fallback-icon")
+    refute has_element?(after_remove_view, "#nav-brand-logo")
+    assert get(conn, ~p"/site/logo").status == 404
+  end
 end

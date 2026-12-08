@@ -21,6 +21,9 @@ defmodule Restaurants.Site.FooterSetting do
     field :whatsapp_url, :string
     field :copyright_text, :string
     field :bottom_note, :string
+    field :logo_path, :string
+    field :logo_data, :binary
+    field :logo_content_type, :string
 
     timestamps(type: :utc_datetime)
   end
