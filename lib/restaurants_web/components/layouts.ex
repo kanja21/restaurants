@@ -5,6 +5,8 @@ defmodule RestaurantsWeb.Layouts do
   """
   use RestaurantsWeb, :html
 
+  alias Restaurants.Site
+
   embed_templates "layouts/*"
 
   @doc """
@@ -38,9 +40,21 @@ defmodule RestaurantsWeb.Layouts do
     default: nil,
     doc: "summary of the signed-in customer's active order for navbar badge"
 
+  attr :footer_config, :map,
+    default: nil,
+    doc: "optional configurable footer settings override"
+
   slot :inner_block, required: true
 
   def app(assigns) do
+    footer = assigns[:footer_config] || Site.get_footer_settings()
+
+    assigns =
+      assigns
+      |> assign(:footer, footer)
+      |> assign(:footer_hours, Site.parse_hours(footer.opening_hours))
+      |> assign(:footer_address_lines, Site.address_lines(footer.address))
+
     ~H"""
     <div class="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] dark:bg-[#12100E] dark:text-[#F5EFE6] transition-colors duration-300">
       <header
@@ -435,62 +449,112 @@ defmodule RestaurantsWeb.Layouts do
         class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0] dark:bg-[#0D0B0A] text-[#57534E] dark:text-[#A89F91]"
       >
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-          <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+          <div class={[
+            "grid grid-cols-1 gap-12 md:grid-cols-2",
+            if(@footer.show_explore_links, do: "lg:grid-cols-4", else: "lg:grid-cols-3")
+          ]}>
             <div class="space-y-4">
               <div class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53]">
                   <.icon name="hero-fire" class="size-4" />
                 </span>
-                <span class="font-editorial text-xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
-                  Melprichi Restaurant
+                <span
+                  id="footer-brand-name"
+                  class="font-editorial text-xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]"
+                >
+                  {@footer.brand_name}
                 </span>
               </div>
-              <p class="text-sm leading-relaxed">
-                Seasonal Mediterranean cooking anchored by a live white-oak hearth, small-farm produce,
-                and an old-world coastal wine cellar.
+              <p id="footer-tagline" class="text-sm leading-relaxed">
+                {@footer.tagline}
               </p>
+
+              <div
+                :if={
+                  Site.present?(@footer.instagram_url) ||
+                    Site.present?(@footer.facebook_url) ||
+                    Site.present?(@footer.whatsapp_url)
+                }
+                id="footer-social-links"
+                class="flex flex-wrap items-center gap-2 pt-1"
+              >
+                <a
+                  :if={Site.present?(@footer.instagram_url)}
+                  id="footer-instagram-link"
+                  href={@footer.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                >
+                  <.icon name="hero-camera-micro" class="size-3.5" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  :if={Site.present?(@footer.facebook_url)}
+                  id="footer-facebook-link"
+                  href={@footer.facebook_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                >
+                  <.icon name="hero-globe-alt-micro" class="size-3.5" />
+                  <span>Facebook</span>
+                </a>
+                <a
+                  :if={Site.present?(@footer.whatsapp_url)}
+                  id="footer-whatsapp-link"
+                  href={@footer.whatsapp_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                >
+                  <.icon name="hero-chat-bubble-left-right-micro" class="size-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
             </div>
 
-            <div class="space-y-3">
+            <div id="footer-hours" class="space-y-3">
               <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
-                Hours
+                {@footer.hours_title}
               </h3>
               <dl class="space-y-2 text-sm">
-                <div class="flex justify-between gap-4">
-                  <dt>Tue – Thu</dt>
-                  <dd class="text-[#1C1917] dark:text-[#E7E0D5]">5:00 PM – 10:00 PM</dd>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <dt>Fri – Sat</dt>
-                  <dd class="text-[#1C1917] dark:text-[#E7E0D5]">5:00 PM – 11:00 PM</dd>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <dt>Sunday Supper</dt>
-                  <dd class="text-[#1C1917] dark:text-[#E7E0D5]">4:30 PM – 9:30 PM</dd>
-                </div>
-                <div class="flex justify-between gap-4">
-                  <dt>Monday</dt>
-                  <dd>Resting the Hearth</dd>
+                <div :for={row <- @footer_hours} class="flex justify-between gap-4">
+                  <dt>{row.label}</dt>
+                  <dd :if={row.value} class="text-[#1C1917] dark:text-[#E7E0D5] text-right">
+                    {row.value}
+                  </dd>
                 </div>
               </dl>
             </div>
 
-            <div class="space-y-3">
+            <div id="footer-visit" class="space-y-3">
               <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
-                Visit Us
+                {@footer.visit_title}
               </h3>
               <p class="text-sm leading-relaxed">
-                418 Mercer Lane, Arts District<br /> Portland, OR 97209
+                <span :for={line <- @footer_address_lines} class="block">{line}</span>
               </p>
-              <p class="text-sm">
-                <span class="block text-[#1C1917] dark:text-[#E7E0D5]">(503) 555-0194</span>
-                <span>hello@melprichi.com</span>
+              <p
+                :if={Site.present?(@footer.phone) || Site.present?(@footer.email)}
+                class="text-sm space-y-0.5"
+              >
+                <span
+                  :if={Site.present?(@footer.phone)}
+                  id="footer-phone"
+                  class="block text-[#1C1917] dark:text-[#E7E0D5]"
+                >
+                  {@footer.phone}
+                </span>
+                <span :if={Site.present?(@footer.email)} id="footer-email" class="block">
+                  {@footer.email}
+                </span>
               </p>
             </div>
 
-            <div class="space-y-3">
+            <div :if={@footer.show_explore_links} id="footer-explore" class="space-y-3">
               <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
-                Explore
+                {@footer.explore_title}
               </h3>
               <ul class="space-y-2 text-sm">
                 <li>
@@ -530,9 +594,9 @@ defmodule RestaurantsWeb.Layouts do
           </div>
 
           <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E0D6C7] dark:border-[#26201B] pt-8 text-xs">
-            <p>&copy; {Date.utc_today().year} Melprichi Restaurant. All rights reserved.</p>
-            <p class="tracking-wide">
-              Crafted over live white oak &middot; Powered by Phoenix LiveView
+            <p id="footer-copyright">&copy; {Date.utc_today().year} {@footer.copyright_text}</p>
+            <p :if={Site.present?(@footer.bottom_note)} id="footer-bottom-note" class="tracking-wide">
+              {@footer.bottom_note}
             </p>
           </div>
         </div>

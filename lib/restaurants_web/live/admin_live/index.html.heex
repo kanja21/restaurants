@@ -1,4 +1,9 @@
-<Layouts.app flash={@flash} current_nav={:admin} current_admin={@current_admin}>
+<Layouts.app
+  flash={@flash}
+  current_nav={:admin}
+  current_admin={@current_admin}
+  footer_config={@footer_settings}
+>
   <%!-- Header Banner --%>
   <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -149,6 +154,22 @@
             ]}
           >
             Our Story
+          </button>
+          <button
+            type="button"
+            id="admin-tab-footer"
+            phx-click="switch_tab"
+            phx-value-tab="footer"
+            class={[
+              "rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer",
+              if(@active_tab == :footer,
+                do: "bg-[#B84A27] text-[#FAF7F2] dark:bg-[#C95A36]",
+                else:
+                  "text-[#57534E] dark:text-[#A89F91] hover:text-[#1C1917] dark:hover:text-white"
+              )
+            ]}
+          >
+            Footer
           </button>
           <button
             type="button"
@@ -1725,6 +1746,256 @@
                 </h3>
                 <p class="text-xs text-[#57534E] dark:text-[#A89F91] line-clamp-4 leading-relaxed">
                   {@story.story_body}
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      <% @active_tab == :footer -> %>
+        <div id="admin-footer-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-8 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                  Site-Wide Footer Configuration
+                </p>
+                <h2 class="font-editorial text-2xl sm:text-3xl font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-1">
+                  Customize Website Footer
+                </h2>
+                <p class="text-xs text-[#78716C] dark:text-[#A89F91] mt-1">
+                  Changes apply across every page on your website immediately after saving.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                id="reset-footer-btn"
+                phx-click="reset_footer"
+                class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors cursor-pointer"
+              >
+                <.icon name="hero-arrow-path-micro" class="size-3.5" />
+                <span>Reset Defaults</span>
+              </button>
+            </div>
+
+            <.form
+              for={@footer_form}
+              id="footer-editor-form"
+              phx-change="validate_footer"
+              phx-submit="save_footer"
+              class="space-y-5"
+            >
+              <div class="space-y-4">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#57534E] dark:text-[#A89F91]">
+                  Brand &amp; Description
+                </p>
+                <.input
+                  field={@footer_form[:brand_name]}
+                  type="text"
+                  label="Restaurant / Brand Name"
+                  placeholder="Melprichi Restaurant"
+                  required
+                />
+                <.input
+                  field={@footer_form[:tagline]}
+                  type="textarea"
+                  label="Footer Description"
+                  rows="3"
+                  placeholder="Short description shown under your restaurant name..."
+                  required
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="space-y-4">
+                  <.input
+                    field={@footer_form[:hours_title]}
+                    type="text"
+                    label="Hours Column Heading"
+                    placeholder="Hours"
+                    required
+                  />
+                  <.input
+                    field={@footer_form[:opening_hours]}
+                    type="textarea"
+                    label="Opening Hours (Format: Day: Time, one per line)"
+                    rows="5"
+                    required
+                  />
+                </div>
+
+                <div class="space-y-4">
+                  <.input
+                    field={@footer_form[:visit_title]}
+                    type="text"
+                    label="Visit / Contact Heading"
+                    placeholder="Visit Us"
+                    required
+                  />
+                  <.input
+                    field={@footer_form[:address]}
+                    type="textarea"
+                    label="Address (One line per row)"
+                    rows="2"
+                    required
+                  />
+                  <.input
+                    field={@footer_form[:phone]}
+                    type="tel"
+                    label="Phone Number"
+                    placeholder="+260 97 555 0194"
+                  />
+                  <.input
+                    field={@footer_form[:email]}
+                    type="email"
+                    label="Email Address"
+                    placeholder="hello@melprichi.com"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#57534E] dark:text-[#A89F91]">
+                  Social Links (Optional)
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <.input
+                    field={@footer_form[:instagram_url]}
+                    type="url"
+                    label="Instagram URL"
+                    placeholder="https://instagram.com/..."
+                  />
+                  <.input
+                    field={@footer_form[:facebook_url]}
+                    type="url"
+                    label="Facebook URL"
+                    placeholder="https://facebook.com/..."
+                  />
+                  <.input
+                    field={@footer_form[:whatsapp_url]}
+                    type="url"
+                    label="WhatsApp URL"
+                    placeholder="https://wa.me/260..."
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#57534E] dark:text-[#A89F91]">
+                  Navigation Column &amp; Bottom Bar
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                  <.input
+                    field={@footer_form[:explore_title]}
+                    type="text"
+                    label="Explore Column Heading"
+                    placeholder="Explore"
+                    required
+                  />
+                  <div class="pt-5">
+                    <.input
+                      field={@footer_form[:show_explore_links]}
+                      type="checkbox"
+                      label="Show Explore navigation links in footer"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <.input
+                    field={@footer_form[:copyright_text]}
+                    type="text"
+                    label="Copyright Text (shown after © year)"
+                    placeholder="Melprichi Restaurant. All rights reserved."
+                    required
+                  />
+                  <.input
+                    field={@footer_form[:bottom_note]}
+                    type="text"
+                    label="Bottom Right Note (Optional)"
+                    placeholder="Crafted over live white oak · Melprichi Hospitality"
+                  />
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button
+                  type="submit"
+                  id="save-footer-btn"
+                  class="inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-7 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#9A3B1E] dark:bg-[#C95A36] cursor-pointer"
+                >
+                  <.icon name="hero-check-circle-micro" class="size-4" />
+                  <span>Save Footer Settings</span>
+                </button>
+              </div>
+            </.form>
+          </div>
+
+          <%!-- Live Footer Preview Sidebar --%>
+          <aside class="lg:col-span-4 space-y-4">
+            <div
+              id="admin-footer-preview"
+              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0] dark:bg-[#0D0B0A] p-6 text-[#57534E] dark:text-[#A89F91] shadow-xs space-y-5"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
+                  Live Footer Preview
+                </p>
+                <span class="rounded-full bg-[#4D5E47]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#4D5E47] dark:text-[#8FB085]">
+                  Site-Wide
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <p class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@footer_preview.brand_name}
+                </p>
+                <p class="text-xs leading-relaxed">
+                  {@footer_preview.tagline}
+                </p>
+              </div>
+
+              <div class="space-y-1.5 border-t border-[#E0D6C7] dark:border-[#26201B] pt-4">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] dark:text-[#F5EFE6]">
+                  {@footer_preview.hours_title}
+                </p>
+                <dl class="space-y-1 text-xs">
+                  <div
+                    :for={row <- Site.parse_hours(@footer_preview.opening_hours)}
+                    class="flex justify-between gap-2"
+                  >
+                    <dt>{row.label}</dt>
+                    <dd :if={row.value} class="text-[#1C1917] dark:text-[#E7E0D5] text-right">
+                      {row.value}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="space-y-1 border-t border-[#E0D6C7] dark:border-[#26201B] pt-4 text-xs">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] dark:text-[#F5EFE6] mb-1.5">
+                  {@footer_preview.visit_title}
+                </p>
+                <span
+                  :for={line <- Site.address_lines(@footer_preview.address)}
+                  class="block leading-relaxed"
+                >
+                  {line}
+                </span>
+                <p
+                  :if={Site.present?(@footer_preview.phone)}
+                  class="text-[#1C1917] dark:text-[#E7E0D5] pt-1"
+                >
+                  {@footer_preview.phone}
+                </p>
+                <p :if={Site.present?(@footer_preview.email)}>
+                  {@footer_preview.email}
+                </p>
+              </div>
+
+              <div class="border-t border-[#E0D6C7] dark:border-[#26201B] pt-4 text-[11px] space-y-1">
+                <p>&copy; {Date.utc_today().year} {@footer_preview.copyright_text}</p>
+                <p :if={Site.present?(@footer_preview.bottom_note)}>
+                  {@footer_preview.bottom_note}
                 </p>
               </div>
             </div>

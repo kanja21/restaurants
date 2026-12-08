@@ -437,4 +437,65 @@ defmodule RestaurantsWeb.AdminLiveTest do
     refute has_element?(admin_view, "#orders-#{order.id}")
     assert is_nil(Orders.get_order_by_code(order.order_code))
   end
+
+  test "configures site-wide footer from Admin Dashboard and reflects immediately on public pages",
+       %{
+         conn: conn,
+         admin_conn: admin_conn
+       } do
+    {:ok, admin_view, _html} = live(admin_conn, ~p"/admin")
+    admin_view |> element("#admin-tab-footer") |> render_click()
+    assert has_element?(admin_view, "#admin-footer-panel")
+    assert has_element?(admin_view, "#footer-editor-form")
+    assert has_element?(admin_view, "#admin-footer-preview")
+
+    admin_view
+    |> form("#footer-editor-form", %{
+      footer_setting: %{
+        brand_name: "Melprichi Lusaka Hearth",
+        tagline: "Wood-fired dining and warm hospitality in the heart of Lusaka.",
+        hours_title: "Opening Times",
+        opening_hours: "Mon – Sat: 11:00 AM – 10:30 PM\nSunday: 12:00 PM – 9:00 PM",
+        visit_title: "Find Us",
+        address: "Plot 24, Kabulonga Road\nLusaka, Zambia",
+        phone: "+260 97 888 9999",
+        email: "bookings@melprichi.com",
+        instagram_url: "https://instagram.com/melprichi",
+        facebook_url: "https://facebook.com/melprichi",
+        whatsapp_url: "https://wa.me/260978889999",
+        explore_title: "Quick Links",
+        show_explore_links: false,
+        copyright_text: "Melprichi Hospitality Ltd.",
+        bottom_note: "Freshly grilled in Lusaka"
+      }
+    })
+    |> render_submit()
+
+    # Verify footer updates live on the public home page and /menu
+    {:ok, home_view, _html} = live(conn, ~p"/")
+    assert element(home_view, "#footer-brand-name") |> render() =~ "Melprichi Lusaka Hearth"
+
+    assert element(home_view, "#footer-tagline") |> render() =~
+             "Wood-fired dining and warm hospitality in the heart of Lusaka."
+
+    assert element(home_view, "#footer-hours") |> render() =~ "Opening Times"
+    assert element(home_view, "#footer-hours") |> render() =~ "11:00 AM – 10:30 PM"
+    assert element(home_view, "#footer-visit") |> render() =~ "Plot 24, Kabulonga Road"
+    assert element(home_view, "#footer-phone") |> render() =~ "+260 97 888 9999"
+    assert element(home_view, "#footer-email") |> render() =~ "bookings@melprichi.com"
+    assert has_element?(home_view, "#footer-instagram-link")
+    assert has_element?(home_view, "#footer-facebook-link")
+    assert has_element?(home_view, "#footer-whatsapp-link")
+    refute has_element?(home_view, "#footer-explore")
+    assert element(home_view, "#footer-copyright") |> render() =~ "Melprichi Hospitality Ltd."
+    assert element(home_view, "#footer-bottom-note") |> render() =~ "Freshly grilled in Lusaka"
+
+    # Resetting defaults restores the Explore links and default Melprichi branding
+    admin_view |> element("#reset-footer-btn") |> render_click()
+
+    {:ok, menu_view, _html} = live(conn, ~p"/menu")
+    assert element(menu_view, "#footer-brand-name") |> render() =~ "Melprichi Restaurant"
+    assert has_element?(menu_view, "#footer-explore")
+    refute has_element?(menu_view, "#footer-social-links")
+  end
 end

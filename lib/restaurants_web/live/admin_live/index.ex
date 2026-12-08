@@ -11,6 +11,7 @@ defmodule RestaurantsWeb.AdminLive.Index do
   alias Restaurants.Notifier
   alias Restaurants.Orders
   alias Restaurants.Reservations
+  alias Restaurants.Site
   alias Restaurants.Story
 
   @order_filters [
@@ -62,6 +63,8 @@ defmodule RestaurantsWeb.AdminLive.Index do
     site_image_form = to_form(Media.change_site_image(%SiteImage{}))
     story = Story.get_story()
     story_form = to_form(Story.change_story(story))
+    footer_settings = Site.get_footer_settings()
+    footer_form = to_form(Site.change_footer_settings(footer_settings))
 
     {:ok,
      socket
@@ -88,6 +91,9 @@ defmodule RestaurantsWeb.AdminLive.Index do
      |> assign(:site_image_form, site_image_form)
      |> assign(:story, story)
      |> assign(:story_form, story_form)
+     |> assign(:footer_settings, footer_settings)
+     |> assign(:footer_preview, footer_settings)
+     |> assign(:footer_form, footer_form)
      |> assign(:reservations, reservations)
      |> stream(:orders, orders)
      |> stream(:menu_items, menu_items)
@@ -203,6 +209,15 @@ defmodule RestaurantsWeb.AdminLive.Index do
           |> assign(:active_tab, :story)
           |> assign(:story, story)
           |> assign(:story_form, to_form(Story.change_story(story)))
+
+        "footer" ->
+          footer_settings = Site.get_footer_settings()
+
+          socket
+          |> assign(:active_tab, :footer)
+          |> assign(:footer_settings, footer_settings)
+          |> assign(:footer_preview, footer_settings)
+          |> assign(:footer_form, to_form(Site.change_footer_settings(footer_settings)))
 
         "account" ->
           assign(socket, :active_tab, :account)
@@ -762,6 +777,50 @@ defmodule RestaurantsWeb.AdminLive.Index do
       {:error, changeset} ->
         {:noreply, assign(socket, :story_form, to_form(changeset))}
     end
+  end
+
+  @impl true
+  def handle_event("validate_footer", %{"footer_setting" => params}, socket) do
+    changeset =
+      socket.assigns.footer_settings
+      |> Site.change_footer_settings(params)
+      |> Map.put(:action, :validate)
+
+    {:noreply,
+     socket
+     |> assign(:footer_preview, Ecto.Changeset.apply_changes(changeset))
+     |> assign(:footer_form, to_form(changeset))}
+  end
+
+  @impl true
+  def handle_event("save_footer", %{"footer_setting" => params}, socket) do
+    case Site.save_footer_settings(params) do
+      {:ok, saved_footer} ->
+        {:noreply,
+         socket
+         |> assign(:footer_settings, saved_footer)
+         |> assign(:footer_preview, saved_footer)
+         |> assign(:footer_form, to_form(Site.change_footer_settings(saved_footer)))
+         |> put_flash(:info, "Footer settings saved and published across the website!")}
+
+      {:error, changeset} ->
+        {:noreply,
+         socket
+         |> assign(:footer_preview, Ecto.Changeset.apply_changes(changeset))
+         |> assign(:footer_form, to_form(changeset))}
+    end
+  end
+
+  @impl true
+  def handle_event("reset_footer", _params, socket) do
+    {:ok, reset_footer} = Site.reset_footer_settings()
+
+    {:noreply,
+     socket
+     |> assign(:footer_settings, reset_footer)
+     |> assign(:footer_preview, reset_footer)
+     |> assign(:footer_form, to_form(Site.change_footer_settings(reset_footer)))
+     |> put_flash(:info, "Footer settings restored to defaults.")}
   end
 
   @impl true
