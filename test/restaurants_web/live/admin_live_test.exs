@@ -503,17 +503,26 @@ defmodule RestaurantsWeb.AdminLiveTest do
     conn: conn,
     admin_conn: admin_conn
   } do
-    # Initially no custom logo is set -> fallback emblem is rendered and /site/logo returns 404
+    # Initially no custom logo is uploaded -> built-in default logo is shown and /site/logo returns 404
     {:ok, initial_home, _html} = live(conn, ~p"/")
-    assert has_element?(initial_home, "#nav-brand-fallback-icon")
-    assert has_element?(initial_home, "#footer-brand-fallback-icon")
-    refute has_element?(initial_home, "#nav-brand-logo")
+
+    assert element(initial_home, "#nav-brand-logo") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
+    assert element(initial_home, "#footer-brand-logo") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
     assert get(conn, ~p"/site/logo").status == 404
 
-    # Admin opens Logo & Footer tab and uploads a custom logo image
+    # Admin opens Logo & Footer tab and sees the default logo until a custom logo is uploaded
     {:ok, admin_view, _html} = live(admin_conn, ~p"/admin")
     admin_view |> element("#admin-tab-footer") |> render_click()
     assert has_element?(admin_view, "#logo-upload-form")
+
+    assert element(admin_view, "#admin-current-logo-img") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
+    refute has_element?(admin_view, "#remove-logo-btn")
 
     sample_jpg = File.read!("priv/static/images/chef-hearth.jpg")
 
@@ -529,14 +538,13 @@ defmodule RestaurantsWeb.AdminLiveTest do
     assert render_upload(logo_upload, "melprichi-logo.jpg") =~ "Ready to save"
     admin_view |> element("#logo-upload-form") |> render_submit()
 
-    assert has_element?(admin_view, "#admin-current-logo-img")
+    assert element(admin_view, "#admin-current-logo-img") |> render() =~ ~s(src="/site/logo?v=)
     assert has_element?(admin_view, "#remove-logo-btn")
 
-    # Public pages immediately display the uploaded logo in both header and footer
+    # Public pages immediately display the owner's uploaded custom logo in both header and footer
     {:ok, home_view, _html} = live(conn, ~p"/")
-    assert has_element?(home_view, "#nav-brand-logo")
-    assert has_element?(home_view, "#footer-brand-logo")
-    refute has_element?(home_view, "#nav-brand-fallback-icon")
+    assert element(home_view, "#nav-brand-logo") |> render() =~ ~s(src="/site/logo?v=)
+    assert element(home_view, "#footer-brand-logo") |> render() =~ ~s(src="/site/logo?v=)
 
     # /site/logo serves the exact uploaded image bytes
     logo_resp = get(conn, ~p"/site/logo")
@@ -544,15 +552,22 @@ defmodule RestaurantsWeb.AdminLiveTest do
     assert get_resp_header(logo_resp, "content-type") == ["image/jpeg"]
     assert logo_resp.resp_body == sample_jpg
 
-    # Removing the logo restores the default emblem
+    # Resetting the custom logo restores the built-in default Melprichi logo
     admin_view |> element("#remove-logo-btn") |> render_click()
-    refute has_element?(admin_view, "#admin-current-logo-img")
+
+    assert element(admin_view, "#admin-current-logo-img") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
     refute has_element?(admin_view, "#remove-logo-btn")
 
     {:ok, after_remove_view, _html} = live(conn, ~p"/")
-    assert has_element?(after_remove_view, "#nav-brand-fallback-icon")
-    assert has_element?(after_remove_view, "#footer-brand-fallback-icon")
-    refute has_element?(after_remove_view, "#nav-brand-logo")
+
+    assert element(after_remove_view, "#nav-brand-logo") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
+    assert element(after_remove_view, "#footer-brand-logo") |> render() =~
+             ~s(src="/images/default-logo.jpg")
+
     assert get(conn, ~p"/site/logo").status == 404
   end
 end

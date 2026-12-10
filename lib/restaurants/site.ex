@@ -7,6 +7,8 @@ defmodule Restaurants.Site do
   alias Restaurants.Repo
   alias Restaurants.Site.FooterSetting
 
+  @default_logo_path "/images/default-logo.jpg"
+
   @default_footer_attrs %{
     brand_name: "Melprichi Restaurant",
     tagline:
@@ -221,4 +223,28 @@ defmodule Restaurants.Site do
   """
   def present?(value) when is_binary(value), do: String.trim(value) != ""
   def present?(_), do: false
+
+  @doc """
+  Returns the static path to the built-in default Melprichi Restaurant logo.
+  """
+  def default_logo_path, do: @default_logo_path
+
+  @doc """
+  Returns the active logo path: the owner's uploaded custom logo if set,
+  otherwise the default Melprichi Restaurant logo.
+  """
+  def effective_logo_path(%{logo_path: logo_path}) do
+    if present?(logo_path), do: logo_path, else: @default_logo_path
+  end
+
+  def effective_logo_path(_), do: @default_logo_path
+
+  @doc """
+  Returns true when the owner has uploaded a custom logo overriding the default.
+  """
+  def custom_logo?(%{logo_path: logo_path}) do
+    present?(logo_path) and logo_path != @default_logo_path
+  end
+
+  def custom_logo?(_), do: false
 end

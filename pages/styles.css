@@ -177,7 +177,26 @@ button, input, select, textarea {
   transition: transform 0.25s ease;
 }
 
-.brand-link:hover .brand-badge {
+.brand-logo-img {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1px solid rgba(184, 74, 39, 0.35);
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.brand-logo-footer {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.brand-link:hover .brand-badge,
+.brand-link:hover .brand-logo-img {
   transform: scale(1.06);
 }
 

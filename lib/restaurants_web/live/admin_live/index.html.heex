@@ -1770,21 +1770,12 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                  <%= if Site.present?(@footer_settings.logo_path) do %>
-                    <img
-                      id="admin-current-logo-img"
-                      src={@footer_settings.logo_path}
-                      alt={@footer_settings.brand_name}
-                      class="h-14 w-14 rounded-full object-cover border-2 border-[#B84A27]/35 bg-[#F8F9FA] dark:bg-[#14171D] shadow-xs"
-                    />
-                  <% else %>
-                    <span
-                      id="admin-current-logo-fallback"
-                      class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53]"
-                    >
-                      <.icon name="hero-fire" class="size-7" />
-                    </span>
-                  <% end %>
+                  <img
+                    id="admin-current-logo-img"
+                    src={Site.effective_logo_path(@footer_settings)}
+                    alt={@footer_settings.brand_name}
+                    class="h-14 w-14 rounded-full object-cover border-2 border-[#B84A27]/35 bg-[#F8F9FA] dark:bg-[#14171D] shadow-xs"
+                  />
                 </div>
               </div>
 
@@ -1856,14 +1847,14 @@
                   </button>
 
                   <button
-                    :if={Site.present?(@footer_settings.logo_path)}
+                    :if={Site.custom_logo?(@footer_settings)}
                     type="button"
                     id="remove-logo-btn"
                     phx-click="remove_logo"
                     class="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5B8B0] dark:border-[#5E2822] px-4 py-2.5 text-xs font-semibold text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FEE2E2]/60 dark:hover:bg-[#2A1414] transition-colors cursor-pointer"
                   >
-                    <.icon name="hero-trash-micro" class="size-3.5" />
-                    <span>Remove Logo</span>
+                    <.icon name="hero-arrow-uturn-left-micro" class="size-3.5" />
+                    <span>Reset to Default Logo</span>
                   </button>
                 </div>
               </form>
@@ -2064,17 +2055,11 @@
 
               <div class="space-y-2">
                 <div class="flex items-center gap-2.5">
-                  <%= if Site.present?(@footer_preview.logo_path) do %>
-                    <img
-                      src={@footer_preview.logo_path}
-                      alt={@footer_preview.brand_name}
-                      class="h-8 w-8 rounded-full object-cover border border-[#B84A27]/30 shrink-0"
-                    />
-                  <% else %>
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53] shrink-0">
-                      <.icon name="hero-fire" class="size-4" />
-                    </span>
-                  <% end %>
+                  <img
+                    src={Site.effective_logo_path(@footer_preview)}
+                    alt={@footer_preview.brand_name}
+                    class="h-8 w-8 rounded-full object-cover border border-[#B84A27]/30 shrink-0"
+                  />
                   <p class="font-editorial text-lg font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
                     {@footer_preview.brand_name}
                   </p>

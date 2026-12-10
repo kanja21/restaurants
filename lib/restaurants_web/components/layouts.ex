@@ -69,21 +69,12 @@ defmodule RestaurantsWeb.Layouts do
               navigate={~p"/"}
               class="group flex items-center gap-3 focus:outline-none"
             >
-              <%= if Site.present?(@footer.logo_path) do %>
-                <img
-                  id="nav-brand-logo"
-                  src={@footer.logo_path}
-                  alt={@footer.brand_name}
-                  class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C2028] shadow-xs transition-transform duration-300 group-hover:scale-105"
-                />
-              <% else %>
-                <span
-                  id="nav-brand-fallback-icon"
-                  class="flex h-10 w-10 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53]/30 dark:bg-[#E07A53]/10 dark:text-[#E07A53] transition-transform duration-300 group-hover:scale-105"
-                >
-                  <.icon name="hero-fire" class="size-5" />
-                </span>
-              <% end %>
+              <img
+                id="nav-brand-logo"
+                src={Site.effective_logo_path(@footer)}
+                alt={@footer.brand_name}
+                class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C2028] shadow-xs transition-transform duration-300 group-hover:scale-105"
+              />
               <div class="flex flex-col">
                 <span
                   id="nav-brand-name"
@@ -470,21 +461,12 @@ defmodule RestaurantsWeb.Layouts do
           ]}>
             <div class="space-y-4">
               <div class="flex items-center gap-3">
-                <%= if Site.present?(@footer.logo_path) do %>
-                  <img
-                    id="footer-brand-logo"
-                    src={@footer.logo_path}
-                    alt={@footer.brand_name}
-                    class="h-10 w-10 rounded-full object-cover border border-white/20 bg-white/10 shadow-xs"
-                  />
-                <% else %>
-                  <span
-                    id="footer-brand-fallback-icon"
-                    class="flex h-9 w-9 items-center justify-center rounded-full border border-[#E07A53]/40 bg-[#E07A53]/15 text-[#E07A53]"
-                  >
-                    <.icon name="hero-fire" class="size-4" />
-                  </span>
-                <% end %>
+                <img
+                  id="footer-brand-logo"
+                  src={Site.effective_logo_path(@footer)}
+                  alt={@footer.brand_name}
+                  class="h-10 w-10 rounded-full object-cover border border-white/20 bg-white/10 shadow-xs"
+                />
                 <span
                   id="footer-brand-name"
                   class="font-editorial text-xl font-semibold text-white"
