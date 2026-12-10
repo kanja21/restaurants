@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Melprichi Restaurant — Seasonal wood-fired Mediterranean kitchen in Lusaka, Zambia. Browse our menu, order pickup with Mobile Money, or reserve a table."
+    />
+    <title>Melprichi Restaurant · Wood-Fired Kitchen</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script>
+      (() => {
+        const saved = localStorage.getItem("melprichi_theme_v1") || "system";
+        const resolved =
+          saved === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : saved;
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute("data-theme-source", saved);
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#home" data-route="home" class="brand-link">
+          <span class="brand-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c.5 3.5-2 5.2-2 8.2a3.5 3.5 0 0 0 7 0c0-1.9-.9-3.6-2-4.8.4 1.6-.4 2.7-1.4 3.2.5-2.2-.2-4.7-1.6-6.6Z" />
+              <path d="M8.2 10.5C6.8 11.9 6 13.7 6 15.6a6 6 0 0 0 12 0c0-2.5-1.2-4.8-3-6.4" />
+            </svg>
+          </span>
+          <div>
+            <span class="brand-title">Melprichi Restaurant</span>
+            <span class="brand-sub">Wood-Fired Kitchen</span>
+          </div>
+        </a>
+
+        <nav class="nav-desktop" aria-label="Main navigation">
+          <button type="button" class="nav-link active" data-route="home">Home</button>
+          <button type="button" class="nav-link" data-route="menu">
+            Menu &amp; Order
+            <span class="badge-pill cart-count-badge" style="display: none;">0</span>
+          </button>
+          <button type="button" class="nav-link" data-route="reservations">Reservations</button>
+          <button type="button" class="nav-link" data-route="about">Our Story</button>
+          <button type="button" class="nav-link" data-route="track">
+            My Orders
+            <span class="badge-pill orders-count-badge" style="display: none;">0</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="theme-switcher" role="group" aria-label="Theme switcher">
+            <button type="button" class="theme-btn" data-theme-choice="system" title="System theme" aria-label="System theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </button>
+            <button type="button" class="theme-btn" data-theme-choice="light" title="Light theme" aria-label="Light theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+            </button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark theme" aria-label="Dark theme">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm" data-route="menu">Order Now</button>
+
+          <button type="button" id="mobile-menu-toggle" class="mobile-menu-btn" aria-label="Toggle navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-drawer" class="mobile-drawer">
+        <div class="mobile-nav-list">
+          <button type="button" class="mobile-nav-link active" data-route="home">Home</button>
+          <button type="button" class="mobile-nav-link" data-route="menu">
+            <span>Menu &amp; Order</span>
+            <span class="badge-pill cart-count-badge" style="display: none;">0</span>
+          </button>
+          <button type="button" class="mobile-nav-link" data-route="reservations">Reservations</button>
+          <button type="button" class="mobile-nav-link" data-route="about">Our Story</button>
+          <button type="button" class="mobile-nav-link" data-route="track">
+            <span>My Orders</span>
+            <span class="badge-pill orders-count-badge" style="display: none;">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <main>
+      <!-- HOME VIEW -->
+      <div id="view-home" class="page-view active">
+        <section class="hero-section">
+          <div class="carousel-viewport">
+            <div id="carousel-track" class="carousel-track"></div>
+            <div class="hero-overlay-v"></div>
+            <div class="hero-overlay-h"></div>
+          </div>
+
+          <div class="container hero-content">
+            <div id="carousel-copy" class="hero-copy-animate">
+              <div class="eyebrow-pill">
+                <span class="pulse-dot"></span>
+                <span id="carousel-eyebrow">The Dining Room · Melprichi Restaurant</span>
+              </div>
+              <h1 id="carousel-title" class="hero-title">Twilight Service Around the Hearth</h1>
+              <p id="carousel-caption" class="hero-caption">
+                Warm terracotta plaster, oak tables, and live white-oak embers every evening.
+              </p>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-route="menu">
+                Order Food &amp; Pay Mobile Money &rarr;
+              </button>
+              <button type="button" class="btn btn-hero-glass" data-route="reservations">
+                Reserve Your Table
+              </button>
+            </div>
+
+            <div id="carousel-dots" class="carousel-dots" role="tablist" aria-label="Carousel slide indicators"></div>
+
+            <div class="hero-info-bar">
+              <div class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="info-label">Dinner Service</p>
+                  <p class="info-value">Tue – Sun, from 5:00 PM</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="6" y="2" width="12" height="20" rx="2" />
+                    <path d="M12 18h.01" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="info-label">Mobile Money</p>
+                  <p class="info-value">MTN MoMo &middot; Airtel &middot; Zamtel</p>
+                </div>
+              </div>
+              <div class="info-item">
+                <span class="info-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="m12 3 1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1L12 3Z" />
+                  </svg>
+                </span>
+                <div>
+                  <p class="info-label">Chef&rsquo;s Counter</p>
+                  <p class="info-value">5-Course Hearth Tasting</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="container quick-reserve-wrap">
+          <div class="card quick-reserve-card">
+            <div style="max-width: 17rem;">
+              <p class="section-eyebrow">Find a Table</p>
+              <h2 class="font-editorial" style="font-size: 1.55rem; font-weight: 500; margin: 0;">
+                Join us for dinner tonight
+              </h2>
+            </div>
+
+            <form id="quick-reserve-form" class="quick-reserve-form">
+              <div>
+                <label class="field-label" for="qr-date">Date</label>
+                <input id="qr-date" name="date" type="date" class="input" required />
+              </div>
+              <div>
+                <label class="field-label" for="qr-time">Time</label>
+                <select id="qr-time" name="time" class="input">
+                  <option value="17:30">5:30 PM</option>
+                  <option value="18:30">6:30 PM</option>
+                  <option value="19:00" selected>7:00 PM</option>
+                  <option value="20:00">8:00 PM</option>
+                  <option value="21:00">9:00 PM</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="qr-party">Guests</label>
+                <select id="qr-party" name="party_size" class="input">
+                  <option value="2" selected>2 Guests</option>
+                  <option value="4">4 Guests</option>
+                  <option value="6">6 Guests</option>
+                  <option value="8">8 Guests</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="height: 2.65rem;">
+                Find a Table &rarr;
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <section class="section-band">
+          <div class="container">
+            <div class="section-header-row">
+              <div style="max-width: 36rem;">
+                <p class="section-eyebrow">From the Kitchen</p>
+                <h2 class="section-heading">Chef&rsquo;s Signature Plates</h2>
+                <p style="margin: 0.5rem 0 0; color: var(--text-secondary);">
+                  A glimpse of tonight&rsquo;s hearth-fired favorites, available for dining room service
+                  and curated takeaway pickup.
+                </p>
+              </div>
+              <button type="button" class="nav-link active" data-route="menu">
+                View Full Menu &amp; Order Pickup &rarr;
+              </button>
+            </div>
+            <div id="featured-grid" class="dish-grid"></div>
+          </div>
+        </section>
+
+        <section class="container section-pad">
+          <div class="two-col">
+            <div class="story-photo-wrap">
+              <div class="story-photo">
+                <img
+                  src="./images/chef-hearth.jpg"
+                  alt="Open brick wood-fired kitchen hearth with cast iron skillets and fresh herbs"
+                />
+              </div>
+              <div class="tasting-callout">
+                <p class="section-eyebrow" style="font-size: 11px;">Chef&rsquo;s Hearth Counter</p>
+                <p class="font-editorial" style="font-size: 1.15rem; font-weight: 500; margin: 0.25rem 0;">
+                  Five-Course Tasting &middot; ZMW 1,250
+                </p>
+                <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0;">
+                  Eight front-row seats facing the fire. Optional coastal wine pairing available.
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-eyebrow">The Craft of Fire</p>
+              <h2 class="section-heading">
+                An unhurried evening anchored by warmth, smoke, and good company.
+              </h2>
+              <p style="color: var(--text-secondary); line-height: 1.7; margin-top: 1.25rem;">
+                Founded by Chef Elena Maris and Sommelier Tomas Lind, Melprichi Restaurant was designed to
+                feel like an invitation into a sunlit Mediterranean courtyard that deepens into
+                candlelight after dusk.
+              </p>
+              <p style="color: var(--text-secondary); line-height: 1.7;">
+                Whether you pull up a stool at the hearth counter for our nightly tasting menu or gather
+                ten friends in the wine cellar alcove, every plate arrives straight from the coals.
+              </p>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.5rem;">
+                <button type="button" class="btn btn-dark" data-route="reservations">
+                  Book the Hearth Counter &rarr;
+                </button>
+                <button type="button" class="btn btn-outline" data-route="about">
+                  Read Our Story
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- MENU & ORDER VIEW -->
+      <div id="view-menu" class="page-view">
+        <section class="container section-pad">
+          <div style="max-width: 42rem; margin-bottom: 2rem;">
+            <p class="section-eyebrow">Seasonal Menu &amp; Pickup</p>
+            <h1 class="section-heading">Wood-Fired Dishes &amp; Craft Pours</h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+              Filter by course or dietary preference, build your pickup bag, and pay with MTN MoMo, Airtel Money, or Zamtel Kwacha.
+            </p>
+          </div>
+
+          <div class="card" style="padding: 1.25rem; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;">
+              <div id="menu-category-filters" class="filter-pills"></div>
+              <div style="min-width: 14rem; flex: 1; max-width: 20rem;">
+                <label class="sr-only" for="menu-search-input">Search dishes</label>
+                <input
+                  id="menu-search-input"
+                  type="search"
+                  class="input"
+                  placeholder="Search dishes, ingredients..."
+                />
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+              <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-muted);">
+                Dietary:
+              </span>
+              <div id="menu-dietary-filters" class="filter-pills"></div>
+            </div>
+          </div>
+
+          <div class="menu-layout">
+            <div id="menu-items-grid" class="dish-grid" style="grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));"></div>
+
+            <aside class="card cart-panel">
+              <p class="section-eyebrow">Takeaway Pickup</p>
+              <h2 class="font-editorial" style="margin: 0 0 1rem; font-size: 1.5rem;">Your Order Bag</h2>
+              <div id="cart-items-list"></div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-block: 1rem; font-weight: 700;">
+                <span>Total</span>
+                <span id="cart-total-amount" class="font-editorial" style="font-size: 1.25rem; color: var(--accent);">ZMW 0.00</span>
+              </div>
+
+              <form id="checkout-form" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                <div>
+                  <label class="field-label" for="co-name">Your Name</label>
+                  <input id="co-name" name="customer_name" type="text" class="input" placeholder="e.g. Chileshe Banda" required />
+                </div>
+                <div>
+                  <label class="field-label" for="co-phone">Mobile Money Number</label>
+                  <input id="co-phone" name="customer_phone" type="tel" class="input" placeholder="+260 97 ..." required />
+                </div>
+                <div>
+                  <label class="field-label" for="co-provider">Payment Method</label>
+                  <select id="co-provider" name="payment_provider" class="input">
+                    <option value="MTN MoMo">MTN Mobile Money (MoMo)</option>
+                    <option value="Airtel Money">Airtel Money</option>
+                    <option value="Zamtel Kwacha">Zamtel Kwacha</option>
+                    <option value="Pay at Counter">Pay at Restaurant Counter</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="co-notes">Kitchen Notes (Optional)</label>
+                  <textarea id="co-notes" name="notes" rows="2" class="input" placeholder="Allergies, spice level, pickup time..."></textarea>
+                </div>
+                <button id="checkout-submit-btn" type="submit" class="btn btn-primary" disabled>
+                  Place Pickup Order &rarr;
+                </button>
+              </form>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <!-- RESERVATIONS VIEW -->
+      <div id="view-reservations" class="page-view">
+        <section class="container section-pad">
+          <div class="two-col" style="align-items: start;">
+            <div>
+              <p class="section-eyebrow">Table Reservations</p>
+              <h1 class="section-heading">Reserve Your Evening Around the Fire</h1>
+              <p style="color: var(--text-secondary); line-height: 1.7; margin-top: 0.85rem;">
+                Choose between our warm Main Dining Room, front-row seats at the Chef&rsquo;s Hearth Counter,
+                the candlelit Garden Courtyard, or our private Wine Cellar Alcove.
+              </p>
+
+              <div class="card" style="padding: 1.75rem; margin-top: 1.5rem;">
+                <form id="reservation-form" style="display: grid; gap: 1rem;">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.85rem;">
+                    <div>
+                      <label class="field-label" for="res-date">Date</label>
+                      <input id="res-date" name="date" type="date" class="input" required />
+                    </div>
+                    <div>
+                      <label class="field-label" for="res-time">Time Slot</label>
+                      <select id="res-time" name="time" class="input">
+                        <option value="17:30">5:30 PM</option>
+                        <option value="18:30">6:30 PM</option>
+                        <option value="19:00" selected>7:00 PM</option>
+                        <option value="20:00">8:00 PM</option>
+                        <option value="21:00">9:00 PM</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="res-party">Party Size</label>
+                      <select id="res-party" name="party_size" class="input">
+                        <option value="1">1 Guest</option>
+                        <option value="2" selected>2 Guests</option>
+                        <option value="4">4 Guests</option>
+                        <option value="6">6 Guests</option>
+                        <option value="8">8 Guests</option>
+                        <option value="10">10 Guests</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="res-seating">Seating Preference</label>
+                    <select id="res-seating" name="seating" class="input">
+                      <option value="Main Dining Room">Main Dining Room</option>
+                      <option value="Chef's Hearth Counter">Chef&rsquo;s Hearth Counter (Tasting Menu)</option>
+                      <option value="Garden Courtyard">Garden Courtyard</option>
+                      <option value="Wine Cellar Alcove">Wine Cellar Alcove (Private)</option>
+                    </select>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.85rem;">
+                    <div>
+                      <label class="field-label" for="res-name">Full Name</label>
+                      <input id="res-name" name="guest_name" type="text" class="input" placeholder="Your full name" required />
+                    </div>
+                    <div>
+                      <label class="field-label" for="res-phone">Phone Number</label>
+                      <input id="res-phone" name="guest_phone" type="tel" class="input" placeholder="+260 97 ..." required />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="res-email">Email (Optional)</label>
+                    <input id="res-email" name="guest_email" type="email" class="input" placeholder="you@example.com" />
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="res-req">Special Requests (Optional)</label>
+                    <textarea id="res-req" name="requests" rows="2" class="input" placeholder="Birthday, dietary notes, high chair..."></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary">Confirm Reservation &rarr;</button>
+                </form>
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="padding: 1.75rem; margin-bottom: 1.5rem;">
+                <p class="section-eyebrow">Your Bookings</p>
+                <h2 class="font-editorial" style="margin: 0 0 1rem; font-size: 1.5rem;">Saved Reservations</h2>
+                <div id="saved-reservations-list"></div>
+              </div>
+
+              <div class="card" style="padding: 1.75rem;">
+                <p class="section-eyebrow">Hospitality Note</p>
+                <h3 class="font-editorial" style="margin: 0 0 0.75rem; font-size: 1.35rem;">Dining Hours &amp; Large Parties</h3>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; margin: 0 0 0.75rem;">
+                  Tue – Thu: 5:00 PM – 10:00 PM<br />
+                  Fri – Sat: 5:00 PM – 11:00 PM<br />
+                  Sunday Supper: 4:30 PM – 9:30 PM<br />
+                  Monday: Resting the Hearth
+                </p>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
+                  For private dining of 12+ guests, call <strong>+260 97 555 0194</strong> or email <strong>hello@melprichi.com</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- OUR STORY VIEW -->
+      <div id="view-about" class="page-view">
+        <section class="section-band">
+          <div class="container two-col">
+            <div>
+              <p class="section-eyebrow">Our Story</p>
+              <h1 class="section-heading">Fire, warmth, and the quiet pleasure of a shared table.</h1>
+              <p style="color: var(--text-secondary); line-height: 1.75; margin-top: 1.25rem;">
+                Melprichi Restaurant was born from a simple conviction: great ingredients need little more
+                than glowing wood coals, fresh local harvests, and warm hospitality.
+              </p>
+              <p style="color: var(--text-secondary); line-height: 1.75;">
+                Every day our kitchen lights the hearth, bakes fresh bread, and prepares seasonal dishes
+                designed to bring family, friends, and neighbors together over unforgettable meals.
+              </p>
+              <blockquote
+                class="card"
+                style="margin: 1.5rem 0 0; padding: 1.25rem 1.5rem; border-left: 4px solid var(--accent);"
+              >
+                <p class="font-editorial" style="font-size: 1.15rem; font-style: italic; margin: 0 0 0.5rem;">
+                  &ldquo;Every plate that leaves our kitchen carries the warmth of home and the pride of our craft.&rdquo;
+                </p>
+                <footer style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--text-muted);">
+                  &mdash; Melprichi Restaurant Kitchen
+                </footer>
+              </blockquote>
+            </div>
+
+            <div class="dual-photos">
+              <img src="./images/chef-hearth.jpg" alt="Melprichi wood-fired hearth" />
+              <img src="./images/dish-pasta.jpg" alt="Hand-rolled saffron tagliatelle" />
+            </div>
+          </div>
+        </section>
+
+        <section class="container section-pad">
+          <div style="margin-bottom: 2.25rem;">
+            <p class="section-eyebrow">The People</p>
+            <h2 class="section-heading">Meet the Kitchen &amp; Cellar</h2>
+          </div>
+
+          <div class="team-grid">
+            <article class="card card-hover" style="padding: 1.75rem;">
+              <p class="section-eyebrow">Executive Chef &amp; Co-Founder</p>
+              <h3 class="font-editorial" style="font-size: 1.5rem; margin: 0 0 0.65rem;">Elena Maris</h3>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">
+                Trained in coastal Liguria and wood-fired kitchens, Elena builds every menu around live
+                white oak, heirloom grains, and bright coastal acidity.
+              </p>
+            </article>
+            <article class="card card-hover" style="padding: 1.75rem;">
+              <p class="section-eyebrow">Head Sommelier &amp; Beverage Director</p>
+              <h3 class="font-editorial" style="font-size: 1.5rem; margin: 0 0 0.65rem;">Tomas Lind</h3>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">
+                Tomas curates our cellar of volcanic Mediterranean reds, crisp island whites, and
+                botanical zero-proof infusions.
+              </p>
+            </article>
+            <article class="card card-hover" style="padding: 1.75rem;">
+              <p class="section-eyebrow">Head Pastry &amp; Hearth Baker</p>
+              <h3 class="font-editorial" style="font-size: 1.5rem; margin: 0 0 0.65rem;">Nadia Okafor</h3>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.65; margin: 0;">
+                Responsible for our 48-hour naturally leavened sourdough and warm fruit galettes finished
+                in the dying embers each evening.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-band">
+          <div class="container two-col" style="align-items: start;">
+            <div>
+              <p class="section-eyebrow">Local Provenance</p>
+              <h2 class="section-heading">Farms &amp; Makers We Work With</h2>
+              <ul class="partner-list" style="margin-top: 1.25rem;">
+                <li>
+                  <span class="font-editorial" style="font-size: 1.1rem; font-weight: 500;">Willamette Heritage Mills</span>
+                  <span style="font-size: 0.875rem; color: var(--text-secondary);">Stone-milled spelt &amp; einkorn flour</span>
+                </li>
+                <li>
+                  <span class="font-editorial" style="font-size: 1.1rem; font-weight: 500;">Cape Blanco Dayboat Co-op</span>
+                  <span style="font-size: 0.875rem; color: var(--text-secondary);">Hook-and-line fresh seafood</span>
+                </li>
+                <li>
+                  <span class="font-editorial" style="font-size: 1.1rem; font-weight: 500;">Suncrest Valley Orchards</span>
+                  <span style="font-size: 0.875rem; color: var(--text-secondary);">Black mission figs, quince &amp; stone fruit</span>
+                </li>
+                <li>
+                  <span class="font-editorial" style="font-size: 1.1rem; font-weight: 500;">Linden Grove Apiary</span>
+                  <span style="font-size: 0.875rem; color: var(--text-secondary);">Wildflower &amp; thyme mountain honey</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card" style="padding: 2rem;">
+              <p class="section-eyebrow">Visit Melprichi Restaurant</p>
+              <h2 class="section-heading">Hours &amp; Directions</h2>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem; margin-top: 1.5rem; font-size: 0.9rem;">
+                <div>
+                  <p class="field-label">Address &amp; Contact</p>
+                  <p style="margin: 0;">Melprichi Restaurant<br />Lusaka, Zambia</p>
+                  <p style="margin: 0.65rem 0 0; color: var(--text-secondary);">+260 97 555 0194<br />hello@melprichi.com</p>
+                </div>
+                <div>
+                  <p class="field-label">Service Hours</p>
+                  <p style="margin: 0; line-height: 1.7;">
+                    Tue – Thu: 5:00 PM – 10:00 PM<br />
+                    Fri – Sat: 5:00 PM – 11:00 PM<br />
+                    Sunday: 4:30 PM – 9:30 PM<br />
+                    Monday: Closed
+                  </p>
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+                <button type="button" class="btn btn-primary" data-route="reservations">Reserve a Table &rarr;</button>
+                <button type="button" class="btn btn-outline" data-route="menu">Browse Menu</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ORDER TRACKER VIEW -->
+      <div id="view-track" class="page-view">
+        <section class="container section-pad" style="max-width: 56rem;">
+          <p class="section-eyebrow">Pickup Status</p>
+          <h1 class="section-heading">My Orders &amp; Live Status</h1>
+          <p style="color: var(--text-secondary); margin: 0.5rem 0 1.5rem;">
+            Orders placed in this browser are stored locally on your device so you can review receipts and pickup status anytime.
+          </p>
+
+          <div style="margin-bottom: 1.5rem;">
+            <label class="sr-only" for="track-search-input">Search by order code or name</label>
+            <input
+              id="track-search-input"
+              type="search"
+              class="input"
+              placeholder="Filter by order code (e.g. MEL-...) or name..."
+            />
+          </div>
+
+          <div id="orders-tracker-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.85rem;">
+              <span class="brand-badge" style="width: 2.25rem; height: 2.25rem; color: #e07a53; border-color: rgba(224,122,83,0.45); background: rgba(224,122,83,0.16);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3c.5 3.5-2 5.2-2 8.2a3.5 3.5 0 0 0 7 0c0-1.9-.9-3.6-2-4.8.4 1.6-.4 2.7-1.4 3.2.5-2.2-.2-4.7-1.6-6.6Z" />
+                </svg>
+              </span>
+              <span class="font-editorial" style="font-size: 1.25rem; font-weight: 600;">Melprichi Restaurant</span>
+            </div>
+            <p class="footer-text">
+              Seasonal Mediterranean cooking anchored by a live white-oak hearth, small-farm produce, and warm hospitality.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Hours</h3>
+            <div class="footer-hours">
+              <div class="footer-hours-row"><span>Tue – Thu</span><span>5:00 PM – 10:00 PM</span></div>
+              <div class="footer-hours-row"><span>Fri – Sat</span><span>5:00 PM – 11:00 PM</span></div>
+              <div class="footer-hours-row"><span>Sunday Supper</span><span>4:30 PM – 9:30 PM</span></div>
+              <div class="footer-hours-row"><span>Monday</span><span>Resting the Hearth</span></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Visit Us</h3>
+            <p class="footer-text">
+              Melprichi Restaurant<br />
+              Lusaka, Zambia
+            </p>
+            <p class="footer-text" style="margin-top: 0.65rem; color: #ffffff;">
+              +260 97 555 0194<br />
+              <span style="color: rgba(255,255,255,0.78);">hello@melprichi.com</span>
+            </p>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Explore</h3>
+            <ul class="footer-links">
+              <li><button type="button" data-route="menu">Seasonal Menu &amp; Order</button></li>
+              <li><button type="button" data-route="reservations">Table Reservations</button></li>
+              <li><button type="button" data-route="about">Our Hearth &amp; Story</button></li>
+              <li><button type="button" data-route="track">Track Your Order</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p style="margin: 0;">&copy; <span id="footer-year">2026</span> Melprichi Restaurant. All rights reserved.</p>
+          <p style="margin: 0;">Crafted over live white oak &middot; Melprichi Hospitality</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
