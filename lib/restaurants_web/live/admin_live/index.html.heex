@@ -5,7 +5,7 @@
   footer_config={@footer_settings}
 >
   <%!-- Header Banner --%>
-  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+  <section class="border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/50 dark:bg-[#141923]/60 backdrop-blur-xs">
     <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div class="space-y-2">
@@ -23,7 +23,7 @@
               id="admin-logout-link"
               href={~p"/admin/logout"}
               method="delete"
-              class="inline-flex items-center gap-1 rounded-full border border-[#DDD3C5] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
+              class="inline-flex items-center gap-1 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-3 py-1 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
             >
               <.icon name="hero-arrow-right-on-rectangle-micro" class="size-3.5" />
               <span>Sign Out</span>
@@ -41,7 +41,7 @@
         <%!-- Navigation Tabs --%>
         <div
           role="tablist"
-          class="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-1.5 self-start lg:self-auto"
+          class="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] p-1.5 self-start lg:self-auto"
         >
           <button
             type="button"
@@ -196,7 +196,7 @@
           id="admin-customers-kpi"
           phx-click="switch_tab"
           phx-value-tab="customers"
-          class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
+          class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
         >
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
             Registered Users
@@ -212,7 +212,7 @@
           id="admin-visitor-kpi"
           phx-click="switch_tab"
           phx-value-tab="visitors"
-          class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
+          class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4 cursor-pointer hover:border-[#B84A27] transition-colors"
         >
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
             Website Visitors
@@ -224,7 +224,7 @@
             </span>
           </p>
         </div>
-        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+        <div class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
             Active Kitchen Orders
           </p>
@@ -232,7 +232,7 @@
             {@stats.active_count}
           </p>
         </div>
-        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+        <div class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
             Ready for Client
           </p>
@@ -240,7 +240,7 @@
             {@stats.ready_count}
           </p>
         </div>
-        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+        <div class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
             Paid Mobile Money
           </p>
@@ -248,7 +248,7 @@
             {Menu.format_currency(@stats.paid_total_cents)}
           </p>
         </div>
-        <div class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4">
+        <div class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4">
           <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
             Total Orders
           </p>
@@ -280,7 +280,7 @@
                 if(@selected_status == filter.key,
                   do: "bg-[#1C1917] text-[#FAF7F2] dark:bg-[#C95A36]",
                   else:
-                    "border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27]"
+                    "border border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27]"
                 )
               ]}
             >
@@ -292,7 +292,7 @@
           <div id="admin-orders-list" phx-update="stream" class="space-y-5">
             <div
               id="admin-orders-empty"
-              class="hidden only:flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 p-14 text-center space-y-2"
+              class="hidden only:flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-white/60 dark:bg-[#1C2028]/60 p-14 text-center space-y-2"
             >
               <.icon name="hero-inbox" class="size-8 text-[#78716C]" />
               <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -306,7 +306,7 @@
             <article
               :for={{id, order} <- @streams.orders}
               id={id}
-              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5"
+              class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 card-shadow space-y-5"
             >
               <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
                 <div class="space-y-1.5">
@@ -324,7 +324,7 @@
                           "bg-[#D97706]/15 text-[#B45309] dark:text-[#FBBF24]"
 
                         "completed" ->
-                          "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#A89F91]"
+                          "bg-[#F3F4F6] text-[#57534E] dark:bg-[#272D38] dark:text-[#A89F91]"
 
                         "cancelled" ->
                           "bg-[#B91C1C]/15 text-[#B91C1C] dark:text-[#F87171]"
@@ -339,7 +339,7 @@
                       "rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em]",
                       if(order.payment_status == "paid",
                         do: "bg-[#15803D]/15 text-[#166534] dark:text-[#86EFAC]",
-                        else: "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#C7BEB1]"
+                        else: "bg-[#F3F4F6] text-[#57534E] dark:bg-[#272D38] dark:text-[#C7BEB1]"
                       )
                     ]}>
                       {Orders.payment_method_label(order.payment_method)} &middot; {String.replace(
@@ -385,7 +385,7 @@
               </div>
 
               <%!-- Ordered Dishes --%>
-              <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] p-4">
+              <div class="rounded-2xl bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#272D38] p-4">
                 <ul class="space-y-1.5 text-sm">
                   <li
                     :for={item <- order.items}
@@ -401,7 +401,7 @@
                 </ul>
                 <p
                   :if={order.notes && order.notes != ""}
-                  class="mt-3 pt-2.5 border-t border-[#E7DFD3] dark:border-[#26201B] text-xs text-[#B84A27] dark:text-[#E07A53]"
+                  class="mt-3 pt-2.5 border-t border-[#E5E7EB] dark:border-[#232832] text-xs text-[#B84A27] dark:text-[#E07A53]"
                 >
                   Kitchen Note: {order.notes}
                 </p>
@@ -435,7 +435,7 @@
                     phx-click="set_order_status"
                     phx-value-id={order.id}
                     phx-value-status="preparing"
-                    class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors cursor-pointer"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34] transition-colors cursor-pointer"
                   >
                     <.icon name="hero-fire-micro" class="size-4 text-[#B84A27]" />
                     <span>Start Preparing</span>
@@ -494,7 +494,7 @@
 
                   <a
                     href={"tel:#{order.payment_phone || order.customer_phone}"}
-                    class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-4 py-2 text-xs font-medium text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34] transition-colors"
                   >
                     <.icon name="hero-phone-micro" class="size-4" />
                     <span>Call</span>
@@ -505,7 +505,7 @@
                     id={"delete-order-#{order.id}"}
                     phx-click="request_delete_order"
                     phx-value-id={order.id}
-                    class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#DDD3C5] dark:border-[#342C26] px-3.5 py-2 text-xs font-medium text-[#78716C] hover:border-[#B91C1C] hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors cursor-pointer"
+                    class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-3.5 py-2 text-xs font-medium text-[#78716C] hover:border-[#B91C1C] hover:text-[#B91C1C] dark:hover:text-[#F87171] transition-colors cursor-pointer"
                   >
                     <.icon name="hero-trash-micro" class="size-4" />
                     <span>Delete</span>
@@ -525,7 +525,7 @@
               class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
               phx-click="close_cancel_order"
             />
-            <div class="relative z-10 w-full max-w-lg rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-5">
+            <div class="relative z-10 w-full max-w-lg rounded-3xl border border-[#E5E7EB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] card-shadow p-6 sm:p-7 shadow-2xl space-y-5">
               <div class="flex items-start justify-between gap-4">
                 <div>
                   <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B91C1C] dark:text-[#F87171]">
@@ -539,7 +539,7 @@
                   type="button"
                   phx-click="close_cancel_order"
                   aria-label="Close cancel modal"
-                  class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                  class="rounded-full p-2 text-[#78716C] hover:bg-[#E5E7EB] dark:hover:bg-[#272D38] cursor-pointer"
                 >
                   <.icon name="hero-x-mark" class="size-5" />
                 </button>
@@ -559,7 +559,7 @@
                   type="button"
                   phx-click="pick_cancel_reason"
                   phx-value-reason={preset}
-                  class="rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-3 py-1.5 text-xs text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B91C1C] hover:text-[#B91C1C] transition-colors cursor-pointer"
+                  class="rounded-full border border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-3 py-1.5 text-xs text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B91C1C] hover:text-[#B91C1C] transition-colors cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -586,7 +586,7 @@
                     rows="3"
                     required
                     placeholder="Explain clearly to the client why their order has been cancelled..."
-                    class="w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B91C1C] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6]"
+                    class="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B91C1C] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20 dark:border-[#343B48] dark:bg-[#161920] dark:text-[#F5EFE6]"
                   >{@cancel_reason}</textarea>
                 </div>
 
@@ -594,7 +594,7 @@
                   <button
                     type="button"
                     phx-click="close_cancel_order"
-                    class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                    class="rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
                   >
                     Keep Order
                   </button>
@@ -623,7 +623,7 @@
               class="fixed inset-0 bg-[#120E0B]/70 backdrop-blur-xs"
               phx-click="dismiss_sweet_alert"
             />
-            <div class="relative z-10 w-full max-w-sm rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-7 sm:p-8 text-center shadow-2xl space-y-5 animate-fade-up">
+            <div class="relative z-10 w-full max-w-sm rounded-3xl border border-[#E5E7EB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] card-shadow p-7 sm:p-8 text-center shadow-2xl space-y-5 animate-fade-up">
               <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#F59E0B]/15 ring-8 ring-[#F59E0B]/10">
                 <.icon
                   name="hero-exclamation-triangle"
@@ -652,7 +652,7 @@
                   type="button"
                   id="sweet-alert-cancel-btn"
                   phx-click="dismiss_sweet_alert"
-                  class="w-full sm:w-auto rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#26201B] transition-colors cursor-pointer"
+                  class="w-full sm:w-auto rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-6 py-2.5 text-sm font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F3F4F6] dark:hover:bg-[#272D38] transition-colors cursor-pointer"
                 >
                   {@sweet_alert.cancel_label}
                 </button>
@@ -671,7 +671,7 @@
       <% @active_tab == :menu -> %>
         <div id="admin-menu-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <%!-- Add New Dish + Image Upload Form --%>
-          <div class="lg:col-span-5 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5">
+          <div class="lg:col-span-5 rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 card-shadow space-y-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
                 Add to Menu
@@ -763,7 +763,7 @@
                 </span>
                 <label
                   phx-drop-target={@uploads.dish_image.ref}
-                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
                 >
                   <.icon name="hero-photo" class="size-7 text-[#B84A27] dark:text-[#E07A53] mb-2" />
                   <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -777,7 +777,7 @@
 
                 <div
                   :for={entry <- @uploads.dish_image.entries}
-                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] dark:border-[#2E2722] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                  class="space-y-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A303C] p-2.5 bg-[#F8F9FA] dark:bg-[#14171D]"
                 >
                   <div class="flex items-center gap-3">
                     <.live_img_preview
@@ -843,7 +843,7 @@
                 class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
                 phx-click="cancel_edit_dish"
               />
-              <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-4">
+              <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#E5E7EB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] card-shadow p-6 sm:p-7 shadow-2xl space-y-4">
                 <div class="flex items-center justify-between gap-4">
                   <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
@@ -857,7 +857,7 @@
                     type="button"
                     phx-click="cancel_edit_dish"
                     aria-label="Close edit dish modal"
-                    class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                    class="rounded-full p-2 text-[#78716C] hover:bg-[#E5E7EB] dark:hover:bg-[#272D38] cursor-pointer"
                   >
                     <.icon name="hero-x-mark" class="size-5" />
                   </button>
@@ -923,7 +923,7 @@
                     <button
                       type="button"
                       phx-click="cancel_edit_dish"
-                      class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                      class="rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -949,13 +949,13 @@
                 class="fixed inset-0 bg-[#120E0B]/60 backdrop-blur-xs"
                 phx-click="cancel_photo_replace"
               />
-              <div class="relative z-10 w-full max-w-md rounded-3xl border border-[#E7DFD3] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-6 sm:p-7 shadow-2xl space-y-5">
+              <div class="relative z-10 w-full max-w-md rounded-3xl border border-[#E5E7EB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] card-shadow p-6 sm:p-7 shadow-2xl space-y-5">
                 <div class="flex items-start justify-between gap-4">
                   <div class="flex items-center gap-3">
                     <img
                       src={@editing_photo_item.image_path || ~p"/images/dish-woodfired.jpg"}
                       alt={@editing_photo_item.name}
-                      class="h-14 w-16 rounded-xl object-cover border border-[#E7DFD3] dark:border-[#2E2722]"
+                      class="h-14 w-16 rounded-xl object-cover border border-[#E5E7EB] dark:border-[#2A303C]"
                     />
                     <div>
                       <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#B84A27] dark:text-[#E07A53]">
@@ -970,7 +970,7 @@
                     type="button"
                     phx-click="cancel_photo_replace"
                     aria-label="Close photo upload modal"
-                    class="rounded-full p-2 text-[#78716C] hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                    class="rounded-full p-2 text-[#78716C] hover:bg-[#E5E7EB] dark:hover:bg-[#272D38] cursor-pointer"
                   >
                     <.icon name="hero-x-mark" class="size-5" />
                   </button>
@@ -984,7 +984,7 @@
                 >
                   <label
                     phx-drop-target={@uploads.replace_dish_image.ref}
-                    class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B84A27]/40 bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-8 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
+                    class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#B84A27]/40 bg-[#F8F9FA] dark:bg-[#14171D] px-4 py-8 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
                   >
                     <.icon
                       name="hero-arrow-up-tray"
@@ -1001,7 +1001,7 @@
 
                   <div
                     :for={entry <- @uploads.replace_dish_image.entries}
-                    class="space-y-1.5 rounded-xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2] dark:bg-[#14110F] p-3"
+                    class="space-y-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A303C] bg-[#F8F9FA] dark:bg-[#14171D] p-3"
                   >
                     <div class="flex items-center gap-3">
                       <.live_img_preview
@@ -1047,7 +1047,7 @@
                     <button
                       type="button"
                       phx-click="cancel_photo_replace"
-                      class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
+                      class="rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -1074,12 +1074,12 @@
               <div
                 :for={{id, item} <- @streams.menu_items}
                 id={id}
-                class="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-4"
+                class="flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-4"
               >
                 <img
                   src={item.image_path || ~p"/images/dish-woodfired.jpg"}
                   alt={item.name}
-                  class="h-20 w-24 rounded-xl object-cover shrink-0 bg-[#EFE8DC]"
+                  class="h-20 w-24 rounded-xl object-cover shrink-0 bg-[#F3F4F6]"
                 />
                 <div class="flex-1 min-w-0 space-y-1">
                   <div class="flex items-center gap-2">
@@ -1113,7 +1113,7 @@
                       step="0.50"
                       min="1"
                       required
-                      class="w-28 rounded-lg border border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-2.5 py-1 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] focus:border-[#B84A27] focus:outline-none"
+                      class="w-28 rounded-lg border border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-2.5 py-1 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] focus:border-[#B84A27] focus:outline-none"
                     />
                     <button
                       type="submit"
@@ -1130,7 +1130,7 @@
                       id={"edit-dish-#{item.id}"}
                       phx-click="open_edit_dish"
                       phx-value-id={item.id}
-                      class="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] dark:bg-[#26201B] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] dark:bg-[#272D38] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
                     >
                       <.icon name="hero-pencil-square-micro" class="size-3.5" />
                       <span>Edit Dish</span>
@@ -1140,7 +1140,7 @@
                       id={"select-dish-photo-#{item.id}"}
                       phx-click="open_photo_replace"
                       phx-value-id={item.id}
-                      class="inline-flex items-center gap-1 rounded-full bg-[#EFE8DC] dark:bg-[#26201B] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
+                      class="inline-flex items-center gap-1 rounded-full bg-[#F3F4F6] dark:bg-[#272D38] px-3 py-1 text-[11px] font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#B84A27] hover:text-white transition-colors cursor-pointer"
                     >
                       <.icon name="hero-photo-micro" class="size-3.5" />
                       <span>Upload Photo</span>
@@ -1153,7 +1153,7 @@
                         "rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer",
                         if(item.featured,
                           do: "bg-[#B84A27]/15 text-[#B84A27] dark:text-[#E07A53]",
-                          else: "border border-[#DDD3C5] dark:border-[#342C26] text-[#78716C]"
+                          else: "border border-[#D1D5DB] dark:border-[#343B48] text-[#78716C]"
                         )
                       ]}
                     >
@@ -1182,7 +1182,7 @@
       <% @active_tab == :gallery -> %>
         <div id="admin-gallery-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <%!-- Upload Website Hero / Gallery Image Form --%>
-          <div class="lg:col-span-5 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 shadow-xs space-y-5">
+          <div class="lg:col-span-5 rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 card-shadow space-y-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
                 Home Page Carousel &amp; Gallery
@@ -1234,7 +1234,7 @@
                 </span>
                 <label
                   phx-drop-target={@uploads.site_image.ref}
-                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27]"
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27]"
                 >
                   <.icon name="hero-cloud-arrow-up" class="size-7 text-[#B84A27] mb-2" />
                   <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -1248,7 +1248,7 @@
 
                 <div
                   :for={entry <- @uploads.site_image.entries}
-                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                  class="space-y-1.5 rounded-xl border border-[#E5E7EB] p-2.5 bg-[#F8F9FA] dark:bg-[#14171D]"
                 >
                   <div class="flex items-center gap-3">
                     <.live_img_preview
@@ -1311,7 +1311,7 @@
             >
               <div
                 id="admin-site-images-empty"
-                class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center space-y-2"
+                class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] p-12 text-center space-y-2"
               >
                 <.icon name="hero-photo" class="size-8 text-[#78716C]" />
                 <p class="font-editorial text-lg text-[#1C1917] dark:text-[#F5EFE6]">
@@ -1326,9 +1326,9 @@
               <article
                 :for={{id, img} <- @streams.site_images}
                 id={id}
-                class="overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815]"
+                class="overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow"
               >
-                <div class="relative aspect-[4/3] bg-[#EFE8DC]">
+                <div class="relative aspect-[4/3] bg-[#F3F4F6]">
                   <img src={img.image_path} alt={img.title} class="h-full w-full object-cover" />
                   <span class="absolute top-2.5 left-2.5 rounded-full bg-[#1C1917]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FAF7F2]">
                     {case img.slot do
@@ -1364,7 +1364,7 @@
       <% @active_tab == :visitors -> %>
         <div id="admin-visitors-panel" class="space-y-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
                 People Who Viewed Site
               </p>
@@ -1377,7 +1377,7 @@
               <p class="text-xs text-[#78716C] mt-1">Unique visitors all-time</p>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
                 Total Website Views
               </p>
@@ -1390,7 +1390,7 @@
               <p class="text-xs text-[#78716C] mt-1">Total pages viewed</p>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
                 Visitors Today
               </p>
@@ -1400,7 +1400,7 @@
               <p class="text-xs text-[#78716C] mt-1">People who visited today</p>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
                 Page Views Today
               </p>
@@ -1411,7 +1411,7 @@
             </div>
           </div>
 
-          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 space-y-5">
+          <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6 sm:p-8 space-y-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
                 Traffic Breakdown
@@ -1423,7 +1423,7 @@
 
             <div
               :if={@visitor_stats.by_page == []}
-              class="rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-8 text-center text-sm text-[#78716C]"
+              class="rounded-2xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] p-8 text-center text-sm text-[#78716C]"
             >
               No page views recorded yet. Visits to Home, Menu, Reservations, and Story will appear
               here in real time.
@@ -1443,7 +1443,7 @@
                     views
                   </div>
                 </div>
-                <div class="h-2 w-full overflow-hidden rounded-full bg-[#EFE8DC] dark:bg-[#26201B]">
+                <div class="h-2 w-full overflow-hidden rounded-full bg-[#F3F4F6] dark:bg-[#272D38]">
                   <div
                     class="h-full rounded-full bg-[#B84A27] dark:bg-[#C95A36]"
                     style={"width: #{max(6, round(row.views * 100 / max(@visitor_stats.total_views, 1)))}%"}
@@ -1456,7 +1456,7 @@
       <% @active_tab == :customers -> %>
         <div id="admin-customers-panel" class="space-y-6">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
                 Total Registered People
               </p>
@@ -1469,7 +1469,7 @@
               <p class="text-xs text-[#78716C] mt-1">All registered customer accounts</p>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#4D5E47] dark:text-[#8FB085]">
                 Registered Today
               </p>
@@ -1479,7 +1479,7 @@
               <p class="text-xs text-[#78716C] mt-1">New sign-ups today</p>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6">
               <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#78716C]">
                 Ordering Customers
               </p>
@@ -1490,7 +1490,7 @@
             </div>
           </div>
 
-          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 space-y-5">
+          <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-6 sm:p-8 space-y-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
                 Customer Directory
@@ -1502,7 +1502,7 @@
 
             <div
               :if={@customer_stats.users == []}
-              class="rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-10 text-center text-sm text-[#78716C]"
+              class="rounded-2xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] p-10 text-center text-sm text-[#78716C]"
             >
               No registered customers yet. New sign-ups from /register will appear here live.
             </div>
@@ -1510,7 +1510,7 @@
             <div :if={@customer_stats.users != []} class="overflow-x-auto">
               <table class="w-full text-left text-sm">
                 <thead>
-                  <tr class="border-b border-[#EFE8DC] dark:border-[#2A231E] text-xs uppercase tracking-[0.14em] text-[#78716C]">
+                  <tr class="border-b border-[#E5E7EB] dark:border-[#272D38] text-xs uppercase tracking-[0.14em] text-[#78716C]">
                     <th class="py-3 pr-4">Name</th>
                     <th class="py-3 pr-4">Username</th>
                     <th class="py-3 pr-4">Email</th>
@@ -1554,7 +1554,7 @@
         </div>
       <% @active_tab == :story -> %>
         <div id="admin-story-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div class="lg:col-span-8 rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="lg:col-span-8 rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
@@ -1567,7 +1567,7 @@
 
               <.link
                 navigate={~p"/about"}
-                class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
               >
                 <span>View Our Story Page</span>
                 <.icon name="hero-arrow-top-right-on-square-micro" class="size-3.5" />
@@ -1611,7 +1611,7 @@
                 required
               />
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB] dark:border-[#272D38]">
                 <.input
                   field={@story_form[:founder_quote]}
                   type="textarea"
@@ -1627,7 +1627,7 @@
                 />
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB] dark:border-[#272D38]">
                 <.input
                   field={@story_form[:address]}
                   type="textarea"
@@ -1660,13 +1660,13 @@
               </div>
 
               <%!-- Optional Story Photo Upload --%>
-              <div class="space-y-2 pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+              <div class="space-y-2 pt-2 border-t border-[#E5E7EB] dark:border-[#272D38]">
                 <span class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#A89F91]">
                   Upload Main Story Photo (Optional)
                 </span>
                 <label
                   phx-drop-target={@uploads.story_image.ref}
-                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-5 text-center cursor-pointer hover:border-[#B84A27]"
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-4 py-5 text-center cursor-pointer hover:border-[#B84A27]"
                 >
                   <.icon name="hero-photo" class="size-6 text-[#B84A27] mb-1.5" />
                   <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -1680,7 +1680,7 @@
 
                 <div
                   :for={entry <- @uploads.story_image.entries}
-                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] p-2.5 bg-[#FAF7F2] dark:bg-[#14110F]"
+                  class="space-y-1.5 rounded-xl border border-[#E5E7EB] p-2.5 bg-[#F8F9FA] dark:bg-[#14171D]"
                 >
                   <div class="flex items-center gap-3">
                     <.live_img_preview
@@ -1731,7 +1731,7 @@
 
           <%!-- Current Story Preview Sidebar --%>
           <aside class="lg:col-span-4 space-y-4">
-            <div class="overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs">
+            <div class="overflow-hidden rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow">
               <img
                 src={@story.primary_image_path || ~p"/images/chef-hearth.jpg"}
                 alt="Current Story Photo"
@@ -1755,7 +1755,7 @@
         <div id="admin-footer-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-8 space-y-6">
             <%!-- Configurable Restaurant Logo Photo Card --%>
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-5">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
@@ -1775,7 +1775,7 @@
                       id="admin-current-logo-img"
                       src={@footer_settings.logo_path}
                       alt={@footer_settings.brand_name}
-                      class="h-14 w-14 rounded-full object-cover border-2 border-[#B84A27]/35 bg-[#FAF7F2] dark:bg-[#14110F] shadow-xs"
+                      class="h-14 w-14 rounded-full object-cover border-2 border-[#B84A27]/35 bg-[#F8F9FA] dark:bg-[#14171D] shadow-xs"
                     />
                   <% else %>
                     <span
@@ -1796,7 +1796,7 @@
               >
                 <label
                   phx-drop-target={@uploads.site_logo.ref}
-                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#14110F] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
+                  class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#14171D] px-4 py-6 text-center cursor-pointer hover:border-[#B84A27] transition-colors"
                 >
                   <.icon name="hero-photo" class="size-7 text-[#B84A27] mb-1.5" />
                   <span class="text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -1810,7 +1810,7 @@
 
                 <div
                   :for={entry <- @uploads.site_logo.entries}
-                  class="space-y-1.5 rounded-xl border border-[#E7DFD3] dark:border-[#2E2722] p-3 bg-[#FAF7F2] dark:bg-[#14110F]"
+                  class="space-y-1.5 rounded-xl border border-[#E5E7EB] dark:border-[#2A303C] p-3 bg-[#F8F9FA] dark:bg-[#14171D]"
                 >
                   <div class="flex items-center gap-3">
                     <.live_img_preview
@@ -1869,7 +1869,7 @@
               </form>
             </div>
 
-            <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-6">
+            <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-6">
               <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
@@ -1887,7 +1887,7 @@
                   type="button"
                   id="reset-footer-btn"
                   phx-click="reset_footer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-4 py-2 text-xs font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors cursor-pointer"
                 >
                   <.icon name="hero-arrow-path-micro" class="size-3.5" />
                   <span>Reset Defaults</span>
@@ -1922,7 +1922,7 @@
                   />
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#E5E7EB] dark:border-[#272D38]">
                   <div class="space-y-4">
                     <.input
                       field={@footer_form[:hours_title]}
@@ -1970,7 +1970,7 @@
                   </div>
                 </div>
 
-                <div class="space-y-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="space-y-4 pt-3 border-t border-[#E5E7EB] dark:border-[#272D38]">
                   <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#57534E] dark:text-[#A89F91]">
                     Social Links (Optional)
                   </p>
@@ -1996,7 +1996,7 @@
                   </div>
                 </div>
 
-                <div class="space-y-4 pt-3 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="space-y-4 pt-3 border-t border-[#E5E7EB] dark:border-[#272D38]">
                   <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#57534E] dark:text-[#A89F91]">
                     Navigation Column &amp; Bottom Bar
                   </p>
@@ -2051,7 +2051,7 @@
           <aside class="lg:col-span-4 space-y-4">
             <div
               id="admin-footer-preview"
-              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0] dark:bg-[#0D0B0A] p-6 text-[#57534E] dark:text-[#A89F91] shadow-xs space-y-5"
+              class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-[#F3F4F6] dark:bg-[#090B0E] p-6 text-[#57534E] dark:text-[#A89F91] shadow-xs space-y-5"
             >
               <div class="flex items-center justify-between">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
@@ -2084,7 +2084,7 @@
                 </p>
               </div>
 
-              <div class="space-y-1.5 border-t border-[#E0D6C7] dark:border-[#26201B] pt-4">
+              <div class="space-y-1.5 border-t border-[#E5E7EB] dark:border-[#232832] pt-4">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] dark:text-[#F5EFE6]">
                   {@footer_preview.hours_title}
                 </p>
@@ -2101,7 +2101,7 @@
                 </dl>
               </div>
 
-              <div class="space-y-1 border-t border-[#E0D6C7] dark:border-[#26201B] pt-4 text-xs">
+              <div class="space-y-1 border-t border-[#E5E7EB] dark:border-[#232832] pt-4 text-xs">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] dark:text-[#F5EFE6] mb-1.5">
                   {@footer_preview.visit_title}
                 </p>
@@ -2122,7 +2122,7 @@
                 </p>
               </div>
 
-              <div class="border-t border-[#E0D6C7] dark:border-[#26201B] pt-4 text-[11px] space-y-1">
+              <div class="border-t border-[#E5E7EB] dark:border-[#232832] pt-4 text-[11px] space-y-1">
                 <p>&copy; {Date.utc_today().year} {@footer_preview.copyright_text}</p>
                 <p :if={Site.present?(@footer_preview.bottom_note)}>
                   {@footer_preview.bottom_note}
@@ -2133,7 +2133,7 @@
         </div>
       <% @active_tab == :account -> %>
         <div id="admin-account-panel" class="max-w-lg space-y-6">
-          <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xs space-y-5">
+          <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-5">
             <div>
               <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
                 Owner Security
@@ -2185,14 +2185,14 @@
         <div id="admin-reservations-panel" class="space-y-4">
           <div
             :if={@reservations == []}
-            class="rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center text-sm text-[#78716C]"
+            class="rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] p-12 text-center text-sm text-[#78716C]"
           >
             No table reservations yet.
           </div>
 
           <div
             :for={res <- @reservations}
-            class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div class="space-y-1">
               <div class="flex items-center gap-2.5">

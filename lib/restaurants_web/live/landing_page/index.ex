@@ -59,9 +59,7 @@ defmodule RestaurantsWeb.LandingPageLive.Index do
     slides = build_carousel_slides(carousel_images)
     today = Date.utc_today() |> Date.to_iso8601()
 
-    if connected?(socket) do
-      schedule_carousel_tick()
-    end
+    timer_ref = if connected?(socket), do: schedule_carousel_tick(), else: nil
 
     quick_form =
       to_form(
@@ -75,10 +73,11 @@ defmodule RestaurantsWeb.LandingPageLive.Index do
 
     {:ok,
      socket
-     |> assign(:page_title, "Wood-Fired Mediterranean Kitchen")
+     |> assign(:page_title, "Melprichi_Restaurnt")
      |> assign(:gallery_images, gallery_images)
      |> assign(:carousel_slides, slides)
      |> assign(:carousel_index, 0)
+     |> assign(:carousel_timer_ref, timer_ref)
      |> assign(:quick_form, quick_form)
      |> assign(:time_slots, Reservations.time_slots())
      |> assign(:featured_empty?, featured_items == [])
@@ -87,9 +86,13 @@ defmodule RestaurantsWeb.LandingPageLive.Index do
 
   @impl true
   def handle_info(:carousel_tick, socket) do
-    schedule_carousel_tick()
+    timer_ref = schedule_carousel_tick()
     next_idx = rem(socket.assigns.carousel_index + 1, length(socket.assigns.carousel_slides))
-    {:noreply, assign(socket, :carousel_index, next_idx)}
+
+    {:noreply,
+     socket
+     |> assign(:carousel_index, next_idx)
+     |> assign(:carousel_timer_ref, timer_ref)}
   end
 
   @impl true
@@ -102,7 +105,16 @@ defmodule RestaurantsWeb.LandingPageLive.Index do
         _ -> 0
       end
 
-    {:noreply, assign(socket, :carousel_index, idx)}
+    if ref = socket.assigns[:carousel_timer_ref] do
+      Process.cancel_timer(ref)
+    end
+
+    timer_ref = if connected?(socket), do: schedule_carousel_tick(), else: nil
+
+    {:noreply,
+     socket
+     |> assign(:carousel_index, idx)
+     |> assign(:carousel_timer_ref, timer_ref)}
   end
 
   @impl true

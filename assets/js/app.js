@@ -30,6 +30,16 @@ const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
   hooks: {...colocatedHooks},
+  dom: {
+    onBeforeElUpdated(from, to) {
+      if (from.classList && from.classList.contains("is-revealed")) {
+        to.classList.add("is-revealed")
+        if (from.dataset && from.dataset.revealObserved) {
+          to.dataset.revealObserved = from.dataset.revealObserved
+        }
+      }
+    },
+  },
 })
 
 // Show progress bar on live navigation and form submits
@@ -39,6 +49,60 @@ window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()
+
+// Smooth Scroll-Down Reveal Observer (works with SSR + LiveView navigation & streams)
+const setupScrollReveal = () => {
+  if (typeof window === "undefined" || !("IntersectionObserver" in window)) return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  document.documentElement.classList.add("reveal-ready")
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed")
+          observer.unobserve(entry.target)
+        }
+      })
+    },
+    {
+      threshold: 0.1,
+      rootMargin: "0px 0px -48px 0px",
+    }
+  )
+
+  const observeElements = () => {
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight
+    document.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((el) => {
+      if (el.dataset.revealObserved === "true") return
+      el.dataset.revealObserved = "true"
+      const rect = el.getBoundingClientRect()
+      if (rect.top < viewportHeight * 0.94) {
+        requestAnimationFrame(() => el.classList.add("is-revealed"))
+      } else {
+        observer.observe(el)
+      }
+    })
+  }
+
+  observeElements()
+
+  window.addEventListener("phx:page-loading-stop", () => {
+    requestAnimationFrame(observeElements)
+  })
+
+  const mutationObserver = new MutationObserver(() => {
+    observeElements()
+  })
+  mutationObserver.observe(document.body, {childList: true, subtree: true})
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", setupScrollReveal)
+} else {
+  setupScrollReveal()
+}
 
 // expose liveSocket on window for web console debug logs and latency simulation:
 // >> liveSocket.enableDebug()

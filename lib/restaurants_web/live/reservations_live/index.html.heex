@@ -6,7 +6,7 @@
   active_order_summary={assigns[:active_order_summary]}
 >
   <%!-- Header Banner --%>
-  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+  <section class="border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/50 dark:bg-[#141923]/60 backdrop-blur-xs">
     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="max-w-2xl space-y-3">
@@ -25,7 +25,7 @@
         <%!-- Mode Switcher --%>
         <div
           role="tablist"
-          class="inline-flex rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] p-1 self-start md:self-auto"
+          class="inline-flex rounded-full border border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] p-1 self-start md:self-auto"
         >
           <button
             type="button"
@@ -72,7 +72,7 @@
           <% @active_tab == :manage -> %>
             <div
               id="reservation-lookup-panel"
-              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm space-y-6"
+              class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-6"
             >
               <div>
                 <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -119,7 +119,7 @@
                 <%= if @lookup_result do %>
                   <div
                     id="lookup-result"
-                    class="rounded-2xl border border-[#E7DFD3] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#161310] p-6 space-y-5"
+                    class="rounded-2xl border border-[#E5E7EB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#161920] p-6 space-y-5"
                   >
                     <div class="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -142,7 +142,7 @@
                       </span>
                     </div>
 
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-[#E7DFD3] dark:border-[#2E2722] pt-4">
+                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-[#E5E7EB] dark:border-[#2A303C] pt-4">
                       <div>
                         <dt class="text-xs uppercase tracking-[0.14em] text-[#78716C]">Guest</dt>
                         <dd class="font-medium text-[#1C1917] dark:text-[#F5EFE6] mt-0.5">
@@ -181,7 +181,7 @@
 
                     <div
                       :if={@lookup_result.status == "confirmed"}
-                      class="pt-3 border-t border-[#E7DFD3] dark:border-[#2E2722]"
+                      class="pt-3 border-t border-[#E5E7EB] dark:border-[#2A303C]"
                     >
                       <button
                         type="button"
@@ -209,7 +209,7 @@
           <% @confirmed_reservation != nil -> %>
             <div
               id="reservation-confirmation"
-              class="rounded-3xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C1815] p-8 sm:p-10 shadow-sm space-y-6"
+              class="rounded-3xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C2028] p-8 sm:p-10 card-shadow space-y-6"
             >
               <div class="flex items-center gap-4">
                 <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]">
@@ -225,7 +225,7 @@
                 </div>
               </div>
 
-              <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#161310] border border-[#E7DFD3] dark:border-[#2E2722] p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="rounded-2xl bg-[#F8F9FA] dark:bg-[#161920] border border-[#E5E7EB] dark:border-[#2A303C] p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">
                     Confirmation Code
@@ -275,7 +275,7 @@
                 </button>
                 <.link
                   navigate={~p"/menu"}
-                  class="rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+                  class="rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34] transition-colors"
                 >
                   Preview Tonight&rsquo;s Menu
                 </.link>
@@ -284,7 +284,7 @@
           <% true -> %>
             <div
               id="reservation-booking-panel"
-              class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm"
+              class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow"
             >
               <.form
                 for={@form}
@@ -346,7 +346,7 @@
                             do:
                               "border-[#B84A27] bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:border-[#C95A36] dark:bg-[#C95A36]",
                             else:
-                              "border-[#DDD3C5] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#161310] text-[#1C1917] dark:text-[#E7DFD3] hover:border-[#B84A27]"
+                              "border-[#D1D5DB] dark:border-[#343B48] bg-[#F8F9FA] dark:bg-[#161920] text-[#1C1917] dark:text-[#E7DFD3] hover:border-[#B84A27]"
                           )
                         ]}
                       >
@@ -357,7 +357,7 @@
                 </div>
 
                 <%!-- Step 2: Seating Area --%>
-                <div class="space-y-4 pt-6 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="space-y-4 pt-6 border-t border-[#E5E7EB] dark:border-[#272D38]">
                   <div class="flex items-center gap-2.5">
                     <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#B84A27]/12 text-xs font-bold text-[#B84A27] dark:text-[#E07A53]">
                       2
@@ -380,7 +380,7 @@
                           do:
                             "border-[#B84A27] bg-[#B84A27]/5 ring-1 ring-[#B84A27] dark:border-[#E07A53] dark:bg-[#E07A53]/10 dark:ring-[#E07A53]",
                           else:
-                            "border-[#E2D8C9] dark:border-[#302923] bg-[#FAF7F2]/60 dark:bg-[#161310] hover:border-[#B84A27]/50"
+                            "border-[#E5E7EB] dark:border-[#2E3542] bg-[#F8F9FA]/80 dark:bg-[#161920] hover:border-[#B84A27]/50"
                         )
                       ]}
                     >
@@ -400,7 +400,7 @@
                 </div>
 
                 <%!-- Step 3: Guest Details --%>
-                <div class="space-y-4 pt-6 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                <div class="space-y-4 pt-6 border-t border-[#E5E7EB] dark:border-[#272D38]">
                   <div class="flex items-center gap-2.5">
                     <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#B84A27]/12 text-xs font-bold text-[#B84A27] dark:text-[#E07A53]">
                       3
@@ -463,8 +463,8 @@
       </div>
 
       <%!-- Hospitality Sidebar --%>
-      <aside class="lg:col-span-4 space-y-6">
-        <div class="overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-sm">
+      <aside data-reveal="right" style="--reveal-delay: 120ms;" class="lg:col-span-4 space-y-6">
+        <div class="overflow-hidden rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow">
           <img
             src={~p"/images/hero-dining.jpg"}
             alt="Melprichi Restaurant dining room"
@@ -500,7 +500,7 @@
           </div>
         </div>
 
-        <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0]/80 dark:bg-[#161310] p-6 space-y-3">
+        <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-[#F3F4F6]/80 dark:bg-[#161920] p-6 space-y-3">
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
             Direct Concierge
           </p>

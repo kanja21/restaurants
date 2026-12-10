@@ -8,11 +8,11 @@
   <%!-- Configurable Editorial Story Section --%>
   <section
     id="our-story-section"
-    class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]"
+    class="border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/50 dark:bg-[#141923]/60 backdrop-blur-xs"
   >
     <div class="mx-auto max-w-7xl px-4 py-16 sm:py-20 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6 space-y-5">
+        <div data-reveal="left" class="lg:col-span-6 space-y-5">
           <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
             {@story.eyebrow}
           </p>
@@ -35,7 +35,7 @@
           <blockquote
             :if={@story.founder_quote && String.trim(@story.founder_quote) != ""}
             id="story-founder-quote"
-            class="mt-6 rounded-2xl border-l-4 border-[#B84A27] dark:border-[#E07A53] bg-white/80 dark:bg-[#1C1815] p-5 space-y-2"
+            class="mt-6 rounded-2xl border-l-4 border-[#B84A27] dark:border-[#E07A53] bg-white/80 dark:bg-[#1C2028] card-shadow p-5 space-y-2"
           >
             <p class="font-editorial text-lg italic text-[#1C1917] dark:text-[#F5EFE6] leading-relaxed">
               &ldquo;{@story.founder_quote}&rdquo;
@@ -49,17 +49,21 @@
           </blockquote>
         </div>
 
-        <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+        <div
+          data-reveal="right"
+          style="--reveal-delay: 120ms;"
+          class="lg:col-span-6 grid grid-cols-2 gap-4"
+        >
           <img
             id="story-primary-image"
             src={@story.primary_image_path || ~p"/images/chef-hearth.jpg"}
             alt={@story.headline}
-            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E7DFD3] dark:border-[#2E2722]"
+            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E5E7EB] dark:border-[#2A303C]"
           />
           <img
             src={@story.secondary_image_path || ~p"/images/dish-pasta.jpg"}
             alt="Melprichi Restaurant signature dish"
-            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E7DFD3] dark:border-[#2E2722] mt-8"
+            class="aspect-[4/5] w-full rounded-3xl object-cover shadow-md border border-[#E5E7EB] dark:border-[#2A303C] mt-8"
           />
         </div>
       </div>
@@ -68,7 +72,7 @@
 
   <%!-- Culinary Team --%>
   <section id="team-section" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-    <div class="max-w-xl mb-12 space-y-2">
+    <div data-reveal="up" class="max-w-xl mb-12 space-y-2">
       <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
         The People
       </p>
@@ -79,8 +83,10 @@
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
       <div
-        :for={member <- @team}
-        class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 space-y-3"
+        :for={{member, idx} <- Enum.with_index(@team)}
+        data-reveal="up"
+        style={"--reveal-delay: #{rem(idx, 3) * 110}ms;"}
+        class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow card-shadow-hover p-7 space-y-3"
       >
         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#B84A27] dark:text-[#E07A53]">
           {member.role}
@@ -98,10 +104,10 @@
   <%!-- Sourcing Partners & Configurable Visit Info --%>
   <section
     id="visit-section"
-    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/60 dark:bg-[#161310] py-20"
+    class="border-t border-gray-300/60 dark:border-white/10 bg-white/35 dark:bg-[#1B1E24]/50 backdrop-blur-[2px] py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-      <div class="lg:col-span-6 space-y-6">
+      <div data-reveal="left" class="lg:col-span-6 space-y-6">
         <div class="space-y-2">
           <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
             Local Provenance
@@ -124,8 +130,8 @@
         </ul>
       </div>
 
-      <div class="lg:col-span-6">
-        <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-8 space-y-6 shadow-sm">
+      <div data-reveal="right" style="--reveal-delay: 120ms;" class="lg:col-span-6">
+        <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-8 space-y-6 card-shadow">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
               Visit Melprichi Restaurant
@@ -167,7 +173,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-3 pt-4 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+          <div class="flex flex-wrap gap-3 pt-4 border-t border-[#E5E7EB] dark:border-[#272D38]">
             <.link
               navigate={~p"/reservations"}
               class="inline-flex items-center gap-2 rounded-full bg-[#B84A27] px-6 py-2.5 text-sm font-medium text-[#FAF7F2] hover:bg-[#9A3B1E] dark:bg-[#C95A36] transition-colors"
@@ -177,7 +183,7 @@
             </.link>
             <.link
               navigate={~p"/menu"}
-              class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors"
+              class="inline-flex items-center gap-2 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-6 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34] transition-colors"
             >
               <span>Browse Menu</span>
             </.link>

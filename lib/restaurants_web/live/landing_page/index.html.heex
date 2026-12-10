@@ -9,60 +9,83 @@
   <% active_slide = Enum.at(@carousel_slides, @carousel_index) %>
   <section id="hero-section" class="relative overflow-hidden bg-[#120E0B] text-[#FAF7F2]">
     <div id="restaurant-carousel" class="relative">
-      <%!-- Full-Bleed Active Carousel Background Image --%>
-      <div class="absolute inset-0">
-        <img
-          id="carousel-active-image"
-          src={active_slide.image_path}
-          alt={active_slide.title}
-          class="h-full w-full object-cover object-center opacity-75 transition-all duration-700"
-        />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#120E0B] via-[#120E0B]/55 to-[#120E0B]/35" />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#120E0B]/85 via-[#120E0B]/45 to-transparent" />
+      <%!-- Full-Bleed Smooth Horizontal Sliding Carousel Track --%>
+      <div class="absolute inset-0 overflow-hidden">
+        <div
+          class="flex h-full will-change-transform transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={"transform: translate3d(-#{@carousel_index * 100}%, 0, 0);"}
+        >
+          <div
+            :for={{slide, idx} <- Enum.with_index(@carousel_slides)}
+            class="relative h-full min-w-full shrink-0 overflow-hidden"
+          >
+            <img
+              id={
+                if idx == @carousel_index,
+                  do: "carousel-active-image",
+                  else: "carousel-image-#{idx}"
+              }
+              src={slide.image_path}
+              alt={slide.title}
+              class={[
+                "h-full w-full object-cover object-center transition-opacity duration-1000 ease-out",
+                if(idx == @carousel_index,
+                  do: "opacity-80 carousel-slide-active-img",
+                  else: "opacity-50 scale-105"
+                )
+              ]}
+            />
+          </div>
+        </div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120E0B] via-[#120E0B]/55 to-[#120E0B]/35" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#120E0B]/85 via-[#120E0B]/45 to-transparent" />
       </div>
 
       <div class="relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-24 lg:px-8 lg:pt-28 lg:pb-28">
-        <%!-- Top Slide Eyebrow --%>
-        <div class="mb-8">
-          <div class="inline-flex items-center gap-2.5 rounded-full border border-[#F5EFE6]/20 bg-[#1C1612]/70 px-4 py-1.5 backdrop-blur-md">
-            <span class="h-2 w-2 rounded-full bg-[#E07A53] animate-pulse" />
-            <span class="text-xs font-medium uppercase tracking-[0.2em] text-[#F5EFE6]/90">
-              {active_slide.eyebrow} &middot; Melprichi Restaurant
-            </span>
+        <%!-- Smoothly Animated Slide Copy --%>
+        <div id={"carousel-copy-#{@carousel_index}"} class="animate-slide-copy">
+          <%!-- Top Slide Eyebrow --%>
+          <div class="mb-8">
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-[#F5EFE6]/20 bg-[#1C1612]/70 px-4 py-1.5 backdrop-blur-md">
+              <span class="h-2 w-2 rounded-full bg-[#E07A53] animate-pulse" />
+              <span class="text-xs font-medium uppercase tracking-[0.2em] text-[#F5EFE6]/90">
+                {active_slide.eyebrow} &middot; Melprichi Restaurant
+              </span>
+            </div>
+          </div>
+
+          <%!-- Main Slide Headline & Actions --%>
+          <div class="max-w-2xl space-y-6">
+            <h1
+              id="carousel-active-title"
+              class="font-editorial text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06] text-[#FAF7F2]"
+            >
+              {active_slide.title}
+            </h1>
+
+            <p class="max-w-xl text-base sm:text-lg leading-relaxed text-[#E7DFD3]/95">
+              {active_slide.caption}
+            </p>
           </div>
         </div>
 
-        <%!-- Main Slide Headline & Actions --%>
-        <div class="max-w-2xl space-y-6 animate-fade-up">
-          <h1
-            id="carousel-active-title"
-            class="font-editorial text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.06] text-[#FAF7F2]"
+        <div class="flex flex-wrap items-center gap-4 pt-6">
+          <.link
+            id="hero-menu-btn"
+            navigate={~p"/menu"}
+            class="inline-flex items-center gap-2.5 rounded-full bg-[#C95A36] px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#120E0B]/40 transition-all duration-200 hover:bg-[#B84A27] hover:-translate-y-0.5"
           >
-            {active_slide.title}
-          </h1>
+            <span>Order Food &amp; Pay Mobile Money</span>
+            <.icon name="hero-arrow-right-micro" class="size-4" />
+          </.link>
 
-          <p class="max-w-xl text-base sm:text-lg leading-relaxed text-[#E7DFD3]/95">
-            {active_slide.caption}
-          </p>
-
-          <div class="flex flex-wrap items-center gap-4 pt-2">
-            <.link
-              id="hero-menu-btn"
-              navigate={~p"/menu"}
-              class="inline-flex items-center gap-2.5 rounded-full bg-[#C95A36] px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] shadow-lg shadow-[#120E0B]/40 transition-all duration-200 hover:bg-[#B84A27] hover:-translate-y-0.5"
-            >
-              <span>Order Food &amp; Pay Mobile Money</span>
-              <.icon name="hero-arrow-right-micro" class="size-4" />
-            </.link>
-
-            <.link
-              id="hero-reserve-btn"
-              navigate={~p"/reservations"}
-              class="inline-flex items-center gap-2.5 rounded-full border border-[#FAF7F2]/30 bg-[#FAF7F2]/10 px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] backdrop-blur-md transition-all duration-200 hover:bg-[#FAF7F2]/20"
-            >
-              <span>Reserve Your Table</span>
-            </.link>
-          </div>
+          <.link
+            id="hero-reserve-btn"
+            navigate={~p"/reservations"}
+            class="inline-flex items-center gap-2.5 rounded-full border border-[#FAF7F2]/30 bg-[#FAF7F2]/10 px-7 py-3.5 text-sm font-semibold text-[#FAF7F2] backdrop-blur-md transition-all duration-200 hover:bg-[#FAF7F2]/20"
+          >
+            <span>Reserve Your Table</span>
+          </.link>
         </div>
 
         <%!-- Carousel Slide Dots --%>
@@ -79,13 +102,19 @@
             phx-value-index={idx}
             aria-label={"Go to slide #{idx + 1}"}
             class={[
-              "h-2.5 rounded-full transition-all duration-300 cursor-pointer",
+              "relative h-2.5 overflow-hidden rounded-full transition-all duration-500 ease-out cursor-pointer",
               if(@carousel_index == idx,
-                do: "w-9 bg-[#E8A07A]",
+                do: "w-11 bg-[#FAF7F2]/25",
                 else: "w-2.5 bg-[#FAF7F2]/35 hover:bg-[#FAF7F2]/70"
               )
             ]}
-          />
+          >
+            <span
+              :if={@carousel_index == idx}
+              id={"carousel-dot-fill-#{@carousel_index}"}
+              class="carousel-dot-progress absolute inset-0 rounded-full bg-[#E8A07A]"
+            />
+          </button>
         </div>
 
         <%!-- Service Info & Live Visitor Counter Bar --%>
@@ -131,9 +160,10 @@
   <%!-- Quick Reservation Strip --%>
   <section
     id="quick-reserve-section"
+    data-reveal="up"
     class="relative z-10 -mt-8 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8"
   >
-    <div class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-xl shadow-[#1C1917]/5 dark:shadow-black/40">
+    <div class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div class="lg:max-w-xs">
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
@@ -197,8 +227,12 @@
 
   <%!-- Three Culinary Pillars --%>
   <section id="philosophy-section" class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
-      <div class="space-y-3">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+      <div
+        data-reveal="up"
+        style="--reveal-delay: 0ms;"
+        class="space-y-3 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2A303C] bg-white/95 dark:bg-[#1C2028] p-7 card-shadow card-shadow-hover"
+      >
         <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#B84A27]/10 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
           <.icon name="hero-fire" class="size-5" />
         </span>
@@ -211,7 +245,11 @@
         </p>
       </div>
 
-      <div class="space-y-3">
+      <div
+        data-reveal="up"
+        style="--reveal-delay: 110ms;"
+        class="space-y-3 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2A303C] bg-white/95 dark:bg-[#1C2028] p-7 card-shadow card-shadow-hover"
+      >
         <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#4D5E47]/15 text-[#4D5E47] dark:bg-[#8FB085]/15 dark:text-[#8FB085]">
           <.icon name="hero-sun" class="size-5" />
         </span>
@@ -224,7 +262,11 @@
         </p>
       </div>
 
-      <div class="space-y-3">
+      <div
+        data-reveal="up"
+        style="--reveal-delay: 220ms;"
+        class="space-y-3 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2A303C] bg-white/95 dark:bg-[#1C2028] p-7 card-shadow card-shadow-hover"
+      >
         <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A16207]/12 text-[#92400E] dark:bg-[#D9A05B]/15 dark:text-[#E6B97E]">
           <.icon name="hero-sparkles" class="size-5" />
         </span>
@@ -242,10 +284,13 @@
   <%!-- Chef's Signature Dishes Showcase --%>
   <section
     id="featured-menu-section"
-    class="border-y border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310] py-20 sm:py-24"
+    class="border-y border-gray-300/60 dark:border-white/10 bg-white/35 dark:bg-[#1B1E24]/50 backdrop-blur-[2px] py-20 sm:py-24"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+      <div
+        data-reveal="up"
+        class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12"
+      >
         <div class="space-y-2 max-w-xl">
           <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
             From the Kitchen
@@ -276,7 +321,7 @@
       >
         <div
           id="featured-empty-state"
-          class="hidden only:block col-span-full rounded-2xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] p-12 text-center text-sm text-[#78716C]"
+          class="hidden only:block col-span-full rounded-2xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] p-12 text-center text-sm text-[#78716C]"
         >
           Our seasonal kitchen is updating tonight&rsquo;s featured plates.
         </div>
@@ -284,9 +329,10 @@
         <article
           :for={{id, item} <- @streams.featured_items}
           id={id}
-          class="group flex flex-col overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+          data-reveal="scale"
+          class="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow card-shadow-hover hover:-translate-y-1"
         >
-          <div class="relative aspect-[4/3] overflow-hidden bg-[#E7DFD3] dark:bg-[#26201B]">
+          <div class="relative aspect-[4/3] overflow-hidden bg-[#E5E7EB] dark:bg-[#272D38]">
             <img
               src={item.image_path || ~p"/images/dish-woodfired.jpg"}
               alt={item.name}
@@ -313,11 +359,11 @@
               {item.description}
             </p>
 
-            <div class="mt-5 flex items-center justify-between pt-4 border-t border-[#F0E9DE] dark:border-[#2A231E]">
+            <div class="mt-5 flex items-center justify-between pt-4 border-t border-[#F3F4F6] dark:border-[#272D38]">
               <div class="flex flex-wrap gap-1.5">
                 <span
                   :for={tag <- item.dietary_tags}
-                  class="rounded-full bg-[#F5EFE6] dark:bg-[#26201B] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
+                  class="rounded-full bg-[#F3F4F6] dark:bg-[#272D38] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
                 >
                   {tag}
                 </span>
@@ -338,15 +384,15 @@
   <%!-- Editorial Hearth & Tasting Experience Section --%>
   <section id="hearth-story-section" class="mx-auto max-w-7xl px-4 py-20 sm:py-28 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-      <div class="lg:col-span-6 relative">
-        <div class="relative overflow-hidden rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] shadow-xl">
+      <div data-reveal="left" class="lg:col-span-6 relative">
+        <div class="relative overflow-hidden rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] shadow-xl">
           <img
             src={~p"/images/chef-hearth.jpg"}
             alt="Open brick wood-fired kitchen hearth with cast iron skillets and fresh herbs"
             class="aspect-[4/3] w-full object-cover"
           />
         </div>
-        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-right-6 rounded-2xl border border-[#E7DFD3] dark:border-[#342C26] bg-[#FAF7F2] dark:bg-[#1C1815] p-5 shadow-lg max-w-xs">
+        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-6 sm:-right-6 rounded-2xl border border-[#E5E7EB] dark:border-[#343B48] bg-[#FFFFFF] dark:bg-[#1C2028] p-5 card-shadow max-w-xs">
           <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
             Chef&rsquo;s Hearth Counter
           </p>
@@ -359,7 +405,11 @@
         </div>
       </div>
 
-      <div class="lg:col-span-6 lg:pl-8 space-y-6">
+      <div
+        data-reveal="right"
+        style="--reveal-delay: 120ms;"
+        class="lg:col-span-6 lg:pl-8 space-y-6"
+      >
         <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
           The Craft of Fire
         </p>
@@ -386,7 +436,7 @@
           </.link>
           <.link
             navigate={~p"/about"}
-            class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-6 py-3 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#1E1A16] transition-colors"
+            class="inline-flex items-center gap-2 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-6 py-3 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#222731] transition-colors"
           >
             <span>Read Our Story</span>
           </.link>
@@ -399,10 +449,10 @@
   <section
     :if={@gallery_images != []}
     id="website-gallery-section"
-    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/60 dark:bg-[#161310] py-20"
+    class="border-t border-gray-300/60 dark:border-white/10 bg-white/35 dark:bg-[#1B1E24]/50 backdrop-blur-[2px] py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="max-w-xl mb-10 space-y-2">
+      <div data-reveal="up" class="max-w-xl mb-10 space-y-2">
         <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
           Gallery
         </p>
@@ -413,8 +463,10 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <figure
-          :for={photo <- @gallery_images}
-          class="group overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815]"
+          :for={{photo, idx} <- Enum.with_index(@gallery_images)}
+          data-reveal="scale"
+          style={"--reveal-delay: #{rem(idx, 3) * 100}ms;"}
+          class="group overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow card-shadow-hover hover:-translate-y-1"
         >
           <div class="aspect-[4/3] overflow-hidden">
             <img
@@ -439,10 +491,10 @@
   <%!-- Press & Guest Acclaim --%>
   <section
     id="press-section"
-    class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2] dark:bg-[#12100E] py-20"
+    class="border-t border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-transparent py-20"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-xl mx-auto mb-12">
+      <div data-reveal="up" class="text-center max-w-xl mx-auto mb-12">
         <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#B84A27] dark:text-[#E07A53]">
           Kind Words
         </p>
@@ -452,7 +504,11 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+        <blockquote
+          data-reveal="up"
+          style="--reveal-delay: 0ms;"
+          class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-7 flex flex-col justify-between space-y-5 card-shadow card-shadow-hover"
+        >
           <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
             &ldquo;The cedar-planked sea bass and saffron tagliatelle alone earn Melprichi Restaurant
             a permanent spot on the city&rsquo;s essential dining list.&rdquo;
@@ -462,7 +518,11 @@
           </footer>
         </blockquote>
 
-        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+        <blockquote
+          data-reveal="up"
+          style="--reveal-delay: 110ms;"
+          class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-7 flex flex-col justify-between space-y-5 card-shadow card-shadow-hover"
+        >
           <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
             &ldquo;Warm terracotta plaster, glowing oak embers, and service that feels effortless
             rather than stiff. A masterclass in hospitality.&rdquo;
@@ -472,7 +532,11 @@
           </footer>
         </blockquote>
 
-        <blockquote class="rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-7 flex flex-col justify-between space-y-5">
+        <blockquote
+          data-reveal="up"
+          style="--reveal-delay: 220ms;"
+          class="rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-7 flex flex-col justify-between space-y-5 card-shadow card-shadow-hover"
+        >
           <p class="font-editorial text-lg italic leading-relaxed text-[#292524] dark:text-[#E7DFD3]">
             &ldquo;Do not skip the caramelized fig galette with olive oil gelato—it is the kind of
             dessert you dream about weeks later.&rdquo;

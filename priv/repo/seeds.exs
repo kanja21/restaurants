@@ -10,7 +10,7 @@ owner =
     name: "Melprichi Owner",
     username: "admin",
     email: "admin@melprichi.com",
-    password: "melprichi2026"
+    password: "Password06"
   })
 
 IO.puts("Owner login ready: #{owner.username} (#{owner.email})")

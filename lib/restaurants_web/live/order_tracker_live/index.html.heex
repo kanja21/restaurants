@@ -5,7 +5,7 @@
   order_alert={assigns[:order_alert]}
   active_order_summary={assigns[:active_order_summary]}
 >
-  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+  <section class="border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/50 dark:bg-[#141923]/60 backdrop-blur-xs">
     <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="space-y-2">
@@ -67,7 +67,7 @@
     <%= if @user_orders == [] do %>
       <div
         id="my-orders-empty"
-        class="rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 p-14 text-center space-y-4"
+        class="rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-white/60 dark:bg-[#1C2028]/60 p-14 text-center space-y-4"
       >
         <.icon name="hero-shopping-bag" class="size-10 mx-auto text-[#78716C]" />
         <h2 class="font-editorial text-2xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -103,9 +103,9 @@
                 "w-full text-left rounded-2xl border p-4 transition-all cursor-pointer",
                 if(@order && @order.id == item_order.id,
                   do:
-                    "border-[#B84A27] bg-white dark:bg-[#1C1815] ring-1 ring-[#B84A27] shadow-sm dark:border-[#E07A53] dark:ring-[#E07A53]",
+                    "border-[#B84A27] bg-white dark:bg-[#1C2028] ring-1 ring-[#B84A27] shadow-sm dark:border-[#E07A53] dark:ring-[#E07A53]",
                   else:
-                    "border-[#E7DFD3] dark:border-[#2E2722] bg-white/70 dark:bg-[#1C1815]/70 hover:border-[#B84A27]/50"
+                    "border-[#E5E7EB] dark:border-[#2A303C] bg-white/70 dark:bg-[#1C2028]/70 hover:border-[#B84A27]/50"
                 )
               ]}
             >
@@ -156,7 +156,7 @@
           <div
             :if={@order}
             id="live-order-status-card"
-            class="rounded-3xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] p-6 sm:p-8 shadow-sm space-y-7"
+            class="rounded-3xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] p-6 sm:p-8 card-shadow space-y-7"
           >
             <%!-- Prominent Cancelled Banner with Reason --%>
             <div
@@ -251,7 +251,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE8DC] dark:border-[#2A231E] pb-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] dark:border-[#272D38] pb-5">
               <div>
                 <p class="text-xs uppercase tracking-[0.16em] text-[#78716C]">Order Code</p>
                 <h2 class="font-editorial text-3xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]">
@@ -291,7 +291,7 @@
                   "rounded-2xl border p-4 text-center space-y-1.5 transition-colors",
                   if(step_completed?(@order.status, 1),
                     do: "border-[#4D5E47] bg-[#4D5E47]/10 text-[#1C1917] dark:text-[#F5EFE6]",
-                    else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                    else: "border-[#E5E7EB] dark:border-[#2A303C] text-[#78716C]"
                   )
                 ]}
               >
@@ -320,7 +320,7 @@
                       "border-[#D97706]/60 bg-[#D97706]/10 text-[#1C1917] dark:text-[#F5EFE6]"
 
                     true ->
-                      "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                      "border-[#E5E7EB] dark:border-[#2A303C] text-[#78716C]"
                   end
                 ]}
               >
@@ -346,7 +346,7 @@
                       "border-[#4D5E47]/60 bg-[#4D5E47]/12 text-[#1C1917] dark:text-[#F5EFE6]"
 
                     true ->
-                      "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                      "border-[#E5E7EB] dark:border-[#2A303C] text-[#78716C]"
                   end
                 ]}
               >
@@ -370,7 +370,7 @@
                   if(step_completed?(@order.status, 4),
                     do:
                       "border-[#15803D] bg-[#15803D]/15 ring-1 ring-[#15803D]/35 text-[#1C1917] dark:text-[#F5EFE6]",
-                    else: "border-[#E7DFD3] dark:border-[#2E2722] text-[#78716C]"
+                    else: "border-[#E5E7EB] dark:border-[#2A303C] text-[#78716C]"
                   )
                 ]}
               >
@@ -395,7 +395,7 @@
             </div>
 
             <%!-- Order Summary --%>
-            <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] p-5 space-y-3 text-sm">
+            <div class="rounded-2xl bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#272D38] p-5 space-y-3 text-sm">
               <div
                 :for={item <- @order.items}
                 class="flex justify-between text-[#292524] dark:text-[#E7DFD3]"
@@ -403,7 +403,7 @@
                 <span>{item.quantity} &times; {item.item_name}</span>
                 <span>{Menu.format_currency(item.unit_price_cents * item.quantity)}</span>
               </div>
-              <div class="flex justify-between border-t border-[#E7DFD3] dark:border-[#26201B] pt-3 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
+              <div class="flex justify-between border-t border-[#E5E7EB] dark:border-[#232832] pt-3 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
                 <span>Total ({Orders.payment_method_label(@order.payment_method)})</span>
                 <span>{Menu.format_currency(@order.total_cents)}</span>
               </div>

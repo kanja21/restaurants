@@ -69,7 +69,7 @@ defmodule RestaurantsWeb.CoreComponents do
       <div class={[
         "flex items-start gap-3 w-80 sm:w-96 rounded-2xl border p-4 shadow-lg backdrop-blur-md text-sm",
         @kind == :info &&
-          "border-[#C8D4C2] bg-[#FAF7F2]/95 text-[#1C1917] dark:border-[#394A35] dark:bg-[#1B201A]/95 dark:text-[#F5EFE6]",
+          "border-[#C8D4C2] bg-[#FFFFFF]/95 text-[#1C1917] dark:border-[#394A35] dark:bg-[#1B201A]/95 dark:text-[#F5EFE6]",
         @kind == :error &&
           "border-[#E5B8B0] bg-[#FDF4F2]/95 text-[#7F1D1D] dark:border-[#5E2822] dark:bg-[#241413]/95 dark:text-[#FECACA]"
       ]}>
@@ -118,7 +118,7 @@ defmodule RestaurantsWeb.CoreComponents do
       "primary" =>
         "inline-flex items-center justify-center gap-2 rounded-full bg-[#B84A27] px-6 py-3 text-sm font-medium text-[#FAF7F2] shadow-sm transition-all duration-200 hover:bg-[#9A3B1E] hover:shadow-md disabled:opacity-50 cursor-pointer dark:bg-[#C95A36] dark:hover:bg-[#B84A27]",
       nil =>
-        "inline-flex items-center justify-center gap-2 rounded-full border border-[#D8CEC0] bg-white px-5 py-2.5 text-sm font-medium text-[#1C1917] transition-all duration-200 hover:bg-[#F2EBE0] disabled:opacity-50 cursor-pointer dark:border-[#342C26] dark:bg-[#1C1815] dark:text-[#F5EFE6] dark:hover:bg-[#26201B]"
+        "inline-flex items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-5 py-2.5 text-sm font-medium text-[#1C1917] transition-all duration-200 hover:bg-[#F3F4F6] disabled:opacity-50 cursor-pointer dark:border-[#343B48] dark:bg-[#1C2028] dark:text-[#F5EFE6] dark:hover:bg-[#272D38]"
     }
 
     assigns =
@@ -247,7 +247,7 @@ defmodule RestaurantsWeb.CoreComponents do
           checked={@checked}
           class={
             @class ||
-              "size-4 rounded border-[#D8CEC0] text-[#B84A27] focus:ring-[#B84A27] dark:border-[#3A312A] dark:bg-[#1C1815]"
+              "size-4 rounded border-[#D1D5DB] text-[#B84A27] focus:ring-[#B84A27] dark:border-[#3A4252] dark:bg-[#1C2028]"
           }
           {@rest}
         />
@@ -273,7 +273,7 @@ defmodule RestaurantsWeb.CoreComponents do
           name={@name}
           class={[
             @class ||
-              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:focus:border-[#E07A53]",
+              "w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#343B48] dark:bg-[#161920] dark:text-[#F5EFE6] dark:focus:border-[#E07A53]",
             @errors != [] &&
               (@error_class ||
                  "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")
@@ -305,7 +305,7 @@ defmodule RestaurantsWeb.CoreComponents do
           name={@name}
           class={[
             @class ||
-              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
+              "w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#343B48] dark:bg-[#161920] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
             @errors != [] &&
               (@error_class ||
                  "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")
@@ -336,7 +336,7 @@ defmodule RestaurantsWeb.CoreComponents do
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
             @class ||
-              "w-full rounded-xl border border-[#DDD3C5] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#161310] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
+              "w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] shadow-xs transition focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#343B48] dark:bg-[#161920] dark:text-[#F5EFE6] dark:placeholder:text-[#6E655B] dark:focus:border-[#E07A53]",
             @errors != [] &&
               (@error_class ||
                  "border-[#C83E37] focus:border-[#C83E37] focus:ring-[#C83E37]/20")

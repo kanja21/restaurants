@@ -10,7 +10,7 @@
   <% totals = Orders.calculate_totals(bag_list) %>
 
   <%!-- Menu Hero Header --%>
-  <section class="border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#F5EFE6]/70 dark:bg-[#161310]">
+  <section class="border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/50 dark:bg-[#141923]/60 backdrop-blur-xs">
     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div class="max-w-2xl space-y-3">
@@ -54,7 +54,7 @@
   </section>
 
   <%!-- Interactive Filter & Search Controls --%>
-  <section class="sticky top-20 z-30 border-b border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2]/95 dark:bg-[#12100E]/95 backdrop-blur-md">
+  <section class="sticky top-20 z-30 border-b border-[#E5E7EB]/80 dark:border-[#2A303C]/80 bg-white/80 dark:bg-[#0D1017]/80 backdrop-blur-md">
     <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <%!-- Category Tabs --%>
@@ -75,7 +75,7 @@
               if(@selected_category == cat.key,
                 do: "bg-[#B84A27] text-[#FAF7F2] shadow-xs dark:bg-[#C95A36]",
                 else:
-                  "border border-[#E2D8C9] dark:border-[#302923] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B84A27]/50"
+                  "border border-[#E5E7EB] dark:border-[#2E3542] bg-white dark:bg-[#1C2028] text-[#44403C] dark:text-[#D6CEC2] hover:border-[#B84A27]/50"
               )
             ]}
           >
@@ -103,7 +103,7 @@
               value={@search_query}
               phx-debounce="200"
               placeholder="Search dishes, ingredients..."
-              class="w-full rounded-full border border-[#DDD3C5] bg-white pl-10 pr-4 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#342C26] dark:bg-[#1C1815] dark:text-[#F5EFE6] dark:placeholder:text-[#78716C]"
+              class="w-full rounded-full border border-[#D1D5DB] bg-white pl-10 pr-4 py-2 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#B84A27] focus:outline-none focus:ring-2 focus:ring-[#B84A27]/20 dark:border-[#343B48] dark:bg-[#1C2028] dark:text-[#F5EFE6] dark:placeholder:text-[#78716C]"
             />
           </div>
         </.form>
@@ -126,7 +126,7 @@
               if(@selected_dietary == opt.key,
                 do: "bg-[#4D5E47] text-[#FAF7F2] dark:bg-[#6D8564] dark:text-[#12100E]",
                 else:
-                  "bg-[#EFE8DC] dark:bg-[#221D19] text-[#57534E] dark:text-[#C7BEB1] hover:bg-[#E5DBCA] dark:hover:bg-[#2E2722]"
+                  "bg-[#F3F4F6] dark:bg-[#252A34] text-[#57534E] dark:text-[#C7BEB1] hover:bg-[#D1D5DB] dark:hover:bg-[#2E3542]"
               )
             ]}
           >
@@ -162,9 +162,9 @@
     >
       <div
         id="menu-empty-state"
-        class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D8CEC0] dark:border-[#342C26] bg-white/60 dark:bg-[#1C1815]/60 px-6 py-16 text-center"
+        class="hidden only:flex col-span-full flex-col items-center justify-center rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#343B48] bg-white/60 dark:bg-[#1C2028]/60 px-6 py-16 text-center"
       >
-        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#EFE8DC] dark:bg-[#26201B] text-[#78716C] mb-4">
+        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#F3F4F6] dark:bg-[#272D38] text-[#78716C] mb-4">
           <.icon name="hero-magnifying-glass" class="size-6" />
         </span>
         <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -185,9 +185,10 @@
       <article
         :for={{id, item} <- @streams.menu_items}
         id={id}
-        class="group flex flex-col overflow-hidden rounded-2xl border border-[#E7DFD3] dark:border-[#2E2722] bg-white dark:bg-[#1C1815] shadow-xs transition-all duration-300 hover:shadow-lg"
+        data-reveal="scale"
+        class="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E7EB] dark:border-[#2A303C] bg-white dark:bg-[#1C2028] card-shadow card-shadow-hover hover:-translate-y-1"
       >
-        <div class="relative aspect-[4/3] overflow-hidden bg-[#E7DFD3] dark:bg-[#26201B]">
+        <div class="relative aspect-[4/3] overflow-hidden bg-[#E5E7EB] dark:bg-[#272D38]">
           <img
             src={item.image_path || ~p"/images/dish-woodfired.jpg"}
             alt={item.name}
@@ -224,7 +225,7 @@
           <div class="mt-4 flex flex-wrap items-center gap-1.5">
             <span
               :for={tag <- item.dietary_tags}
-              class="rounded-full bg-[#F5EFE6] dark:bg-[#26201B] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
+              class="rounded-full bg-[#F3F4F6] dark:bg-[#272D38] px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#57534E] dark:text-[#C7BEB1]"
             >
               {tag}
             </span>
@@ -234,7 +235,7 @@
             </span>
           </div>
 
-          <div class="mt-5 pt-4 border-t border-[#F0E9DE] dark:border-[#2A231E]">
+          <div class="mt-5 pt-4 border-t border-[#F3F4F6] dark:border-[#272D38]">
             <button
               type="button"
               id={"add-to-order-#{item.id}"}
@@ -278,8 +279,8 @@
         phx-click="close_bag"
       />
 
-      <aside class="relative z-10 flex h-full w-full max-w-lg flex-col bg-[#FAF7F2] dark:bg-[#161310] shadow-2xl border-l border-[#E7DFD3] dark:border-[#2E2722]">
-        <div class="flex items-center justify-between border-b border-[#E7DFD3] dark:border-[#2E2722] px-6 py-5">
+      <aside class="relative z-10 flex h-full w-full max-w-lg flex-col bg-[#FFFFFF] dark:bg-[#161920] shadow-2xl border-l border-[#E5E7EB] dark:border-[#2A303C]">
+        <div class="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#2A303C] px-6 py-5">
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B84A27] dark:text-[#E07A53]">
               Melprichi Online Order
@@ -293,7 +294,7 @@
             id="close-bag-btn"
             phx-click="close_bag"
             aria-label="Close order bag"
-            class="rounded-full p-2 text-[#57534E] hover:bg-[#EFE8DC] dark:text-[#A89F91] dark:hover:bg-[#241E1A] cursor-pointer"
+            class="rounded-full p-2 text-[#57534E] hover:bg-[#E5E7EB] dark:text-[#A89F91] dark:hover:bg-[#252A34] cursor-pointer"
           >
             <.icon name="hero-x-mark" class="size-5" />
           </button>
@@ -305,7 +306,7 @@
               <%!-- Mobile Money USSD Push Approval Step --%>
               <div
                 id="mobile-money-prompt"
-                class="rounded-2xl border border-[#B84A27]/30 dark:border-[#E07A53]/40 bg-white dark:bg-[#1C1815] p-6 space-y-5 shadow-sm"
+                class="rounded-2xl border border-[#B84A27]/30 dark:border-[#E07A53]/40 bg-white dark:bg-[#1C2028] p-6 space-y-5 card-shadow"
               >
                 <div class="flex items-center gap-3.5">
                   <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#B84A27]/12 text-[#B84A27] dark:bg-[#E07A53]/15 dark:text-[#E07A53]">
@@ -321,7 +322,7 @@
                   </div>
                 </div>
 
-                <div class="rounded-2xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#E7DFD3] dark:border-[#2E2722] p-4 space-y-2.5 text-sm">
+                <div class="rounded-2xl bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#2A303C] p-4 space-y-2.5 text-sm">
                   <div class="flex justify-between">
                     <span class="text-[#78716C] dark:text-[#A89F91]">Mobile Number</span>
                     <span
@@ -373,7 +374,7 @@
                     type="button"
                     id="resend-mobile-prompt-btn"
                     phx-click="resend_mobile_prompt"
-                    class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A] transition-colors cursor-pointer"
+                    class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34] transition-colors cursor-pointer"
                   >
                     <.icon name="hero-arrow-path-micro" class="size-4" />
                     <span>Resend Prompt to Phone</span>
@@ -383,7 +384,7 @@
             <% @confirmed_order != nil -> %>
               <div
                 id="order-confirmation"
-                class="rounded-2xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C1815] p-6 space-y-5"
+                class="rounded-2xl border border-[#C8D4C2] dark:border-[#394A35] bg-white dark:bg-[#1C2028] card-shadow p-6 space-y-5"
               >
                 <div class="flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3">
@@ -406,7 +407,7 @@
                       "rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]",
                       if(@confirmed_order.payment_status == "paid",
                         do: "bg-[#4D5E47]/15 text-[#4D5E47] dark:text-[#8FB085]",
-                        else: "bg-[#EFE8DC] text-[#57534E] dark:bg-[#26201B] dark:text-[#C7BEB1]"
+                        else: "bg-[#F3F4F6] text-[#57534E] dark:bg-[#272D38] dark:text-[#C7BEB1]"
                       )
                     ]}
                   >
@@ -414,7 +415,7 @@
                   </span>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF7F2] dark:bg-[#14110F] border border-[#EFE8DC] dark:border-[#2A231E] px-3.5 py-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8F9FA] dark:bg-[#14171D] border border-[#E5E7EB] dark:border-[#272D38] px-3.5 py-2.5 text-xs">
                   <span class="font-medium text-[#78716C]">Live Kitchen Status</span>
                   <span
                     id="drawer-order-status-badge"
@@ -494,7 +495,7 @@
                   </span>.
                 </p>
 
-                <div class="rounded-xl bg-[#FAF7F2] dark:bg-[#14110F] p-3.5 space-y-1.5 text-xs">
+                <div class="rounded-xl bg-[#F8F9FA] dark:bg-[#14171D] p-3.5 space-y-1.5 text-xs">
                   <div class="flex justify-between">
                     <span class="text-[#78716C]">Payment Method</span>
                     <span class="font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -521,7 +522,7 @@
                   </div>
                 </div>
 
-                <div class="border-t border-[#EFE8DC] dark:border-[#2A231E] pt-4 space-y-2 text-sm">
+                <div class="border-t border-[#E5E7EB] dark:border-[#272D38] pt-4 space-y-2 text-sm">
                   <div
                     :for={line <- @confirmed_order.items}
                     class="flex justify-between text-[#44403C] dark:text-[#D6CEC2]"
@@ -529,7 +530,7 @@
                     <span>{line.quantity} &times; {line.item_name}</span>
                     <span>{Menu.format_currency(line.unit_price_cents * line.quantity)}</span>
                   </div>
-                  <div class="flex justify-between font-semibold text-[#1C1917] dark:text-[#F5EFE6] pt-2 border-t border-[#EFE8DC] dark:border-[#2A231E]">
+                  <div class="flex justify-between font-semibold text-[#1C1917] dark:text-[#F5EFE6] pt-2 border-t border-[#E5E7EB] dark:border-[#272D38]">
                     <span>
                       {if @confirmed_order.payment_status == "paid",
                         do: "Total Paid",
@@ -550,7 +551,7 @@
                   <button
                     type="button"
                     phx-click="close_bag"
-                    class="w-full rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] cursor-pointer"
+                    class="w-full rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] cursor-pointer"
                   >
                     Back to Menu
                   </button>
@@ -558,7 +559,7 @@
               </div>
             <% bag_list == [] -> %>
               <div class="flex flex-col items-center justify-center py-16 text-center space-y-3">
-                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE8DC] dark:bg-[#241E1A] text-[#78716C]">
+                <span class="flex h-14 w-14 items-center justify-center rounded-full bg-[#F3F4F6] dark:bg-[#252A34] text-[#78716C]">
                   <.icon name="hero-shopping-bag" class="size-7" />
                 </span>
                 <h3 class="font-editorial text-xl font-medium text-[#1C1917] dark:text-[#F5EFE6]">
@@ -591,7 +592,7 @@
                         phx-value-id={entry.item.id}
                         phx-value-delta="-1"
                         aria-label="Decrease quantity"
-                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] text-xs hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D1D5DB] dark:border-[#343B48] text-xs hover:bg-[#E5E7EB] dark:hover:bg-[#272D38] cursor-pointer"
                       >
                         -
                       </button>
@@ -602,7 +603,7 @@
                         phx-value-id={entry.item.id}
                         phx-value-delta="1"
                         aria-label="Increase quantity"
-                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] text-xs hover:bg-[#EFE8DC] dark:hover:bg-[#26201B] cursor-pointer"
+                        class="flex h-7 w-7 items-center justify-center rounded-full border border-[#D1D5DB] dark:border-[#343B48] text-xs hover:bg-[#E5E7EB] dark:hover:bg-[#272D38] cursor-pointer"
                       >
                         +
                       </button>
@@ -623,7 +624,7 @@
               </ul>
 
               <%!-- Order Totals --%>
-              <div class="rounded-2xl bg-[#F2EBE0] dark:bg-[#1C1815] p-4 space-y-2 text-sm">
+              <div class="rounded-2xl bg-[#F3F4F6] dark:bg-[#1C2028] p-4 space-y-2 text-sm">
                 <div class="flex justify-between text-[#57534E] dark:text-[#A89F91]">
                   <span>Subtotal</span>
                   <span>{Menu.format_currency(totals.subtotal_cents)}</span>
@@ -632,7 +633,7 @@
                   <span>Estimated Tax</span>
                   <span>{Menu.format_currency(totals.tax_cents)}</span>
                 </div>
-                <div class="flex justify-between border-t border-[#DFD5C5] dark:border-[#2E2722] pt-2 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
+                <div class="flex justify-between border-t border-[#E5E7EB] dark:border-[#2A303C] pt-2 font-semibold text-base text-[#1C1917] dark:text-[#F5EFE6]">
                   <span>Total</span>
                   <span>{Menu.format_currency(totals.total_cents)}</span>
                 </div>
@@ -642,7 +643,7 @@
               <%= if is_nil(assigns[:current_user]) do %>
                 <div
                   id="order-login-required"
-                  class="rounded-2xl border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] p-6 text-center space-y-4"
+                  class="rounded-2xl border border-[#B84A27]/30 bg-white dark:bg-[#1C2028] card-shadow p-6 text-center space-y-4"
                 >
                   <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#B84A27]/12 text-[#B84A27] dark:text-[#E07A53]">
                     <.icon name="hero-lock-closed" class="size-5" />
@@ -667,7 +668,7 @@
                     <.link
                       id="drawer-login-link"
                       navigate={~p"/login"}
-                      class="w-full rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F2EBE0] dark:hover:bg-[#241E1A]"
+                      class="w-full rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-5 py-2.5 text-sm font-medium text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
                     >
                       Already Registered? Sign In
                     </.link>
@@ -709,7 +710,7 @@
                             do:
                               "border-[#B84A27] bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53] dark:text-[#E07A53]",
                             else:
-                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2]"
+                              "border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] text-[#44403C] dark:text-[#D6CEC2]"
                           )
                         ]}
                       >
@@ -726,7 +727,7 @@
                             do:
                               "border-[#B84A27] bg-[#B84A27]/10 text-[#B84A27] dark:border-[#E07A53] dark:text-[#E07A53]",
                             else:
-                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] text-[#44403C] dark:text-[#D6CEC2]"
+                              "border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] text-[#44403C] dark:text-[#D6CEC2]"
                           )
                         ]}
                       >
@@ -757,7 +758,7 @@
                             do:
                               "border-[#B84A27] bg-[#B84A27]/5 ring-1 ring-[#B84A27] dark:border-[#E07A53] dark:bg-[#E07A53]/10 dark:ring-[#E07A53]",
                             else:
-                              "border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] hover:border-[#B84A27]/50"
+                              "border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] hover:border-[#B84A27]/50"
                           )
                         ]}
                       >
@@ -777,7 +778,7 @@
 
                     <div
                       :if={Orders.mobile_money?(@selected_payment_method)}
-                      class="rounded-2xl border border-[#B84A27]/25 bg-white dark:bg-[#1C1815] p-4 pt-3"
+                      class="rounded-2xl border border-[#B84A27]/25 bg-white dark:bg-[#1C2028] card-shadow p-4 pt-3"
                     >
                       <.input
                         field={@order_form[:payment_phone]}
@@ -793,7 +794,7 @@
                   </div>
 
                   <%!-- Customer Details --%>
-                  <div class="space-y-1 pt-2 border-t border-[#E7DFD3] dark:border-[#2E2722]">
+                  <div class="space-y-1 pt-2 border-t border-[#E5E7EB] dark:border-[#2A303C]">
                     <h3 class="font-editorial text-lg font-medium text-[#1C1917] dark:text-[#F5EFE6] mb-3">
                       Contact &amp; {if @selected_fulfillment == "delivery",
                         do: "Delivery",

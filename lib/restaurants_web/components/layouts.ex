@@ -56,10 +56,10 @@ defmodule RestaurantsWeb.Layouts do
       |> assign(:footer_address_lines, Site.address_lines(footer.address))
 
     ~H"""
-    <div class="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] dark:bg-[#12100E] dark:text-[#F5EFE6] transition-colors duration-300">
+    <div class="min-h-screen flex flex-col bg-site-gradient text-[#1C1917] dark:text-[#F5EFE6] transition-colors duration-300">
       <header
         id="site-header"
-        class="sticky top-0 z-40 border-b border-[#E7DFD3]/80 dark:border-[#2E2722]/80 bg-[#FAF7F2]/90 dark:bg-[#12100E]/90 backdrop-blur-md"
+        class="sticky top-0 z-40 border-b border-gray-300/70 dark:border-white/10 bg-white/80 dark:bg-[#14171C]/80 backdrop-blur-md"
       >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div class="flex h-20 items-center justify-between gap-4">
@@ -74,7 +74,7 @@ defmodule RestaurantsWeb.Layouts do
                   id="nav-brand-logo"
                   src={@footer.logo_path}
                   alt={@footer.brand_name}
-                  class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] shadow-xs transition-transform duration-300 group-hover:scale-105"
+                  class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C2028] shadow-xs transition-transform duration-300 group-hover:scale-105"
                 />
               <% else %>
                 <span
@@ -163,7 +163,7 @@ defmodule RestaurantsWeb.Layouts do
 
               <%= cond do %>
                 <% @current_admin != nil -> %>
-                  <div class="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] pl-3.5 pr-2 py-1">
+                  <div class="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] pl-3.5 pr-2 py-1">
                     <.link
                       navigate={~p"/admin"}
                       class="text-xs font-semibold text-[#B84A27] dark:text-[#E07A53]"
@@ -173,13 +173,13 @@ defmodule RestaurantsWeb.Layouts do
                     <.link
                       href={~p"/admin/logout"}
                       method="delete"
-                      class="rounded-full bg-[#EFE8DC] dark:bg-[#2A231E] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#B84A27] hover:text-white transition-colors"
+                      class="rounded-full bg-[#F3F4F6] dark:bg-[#2A303C] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#B84A27] hover:text-white transition-colors"
                     >
                       Sign Out
                     </.link>
                   </div>
                 <% @current_user != nil -> %>
-                  <div class="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-white dark:bg-[#1C1815] pl-3.5 pr-2 py-1">
+                  <div class="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#D1D5DB] dark:border-[#343B48] bg-white dark:bg-[#1C2028] pl-3.5 pr-2 py-1">
                     <span class="text-xs font-medium text-[#1C1917] dark:text-[#F5EFE6]">
                       {@current_user.name}
                     </span>
@@ -187,7 +187,7 @@ defmodule RestaurantsWeb.Layouts do
                       id="nav-user-logout"
                       href={~p"/logout"}
                       method="delete"
-                      class="rounded-full bg-[#EFE8DC] dark:bg-[#2A231E] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#B84A27] hover:text-white transition-colors"
+                      class="rounded-full bg-[#F3F4F6] dark:bg-[#2A303C] px-2.5 py-1 text-[11px] font-semibold text-[#57534E] dark:text-[#D6CEC2] hover:bg-[#B84A27] hover:text-white transition-colors"
                     >
                       Sign Out
                     </.link>
@@ -196,7 +196,7 @@ defmodule RestaurantsWeb.Layouts do
                   <.link
                     id="nav-user-login"
                     navigate={~p"/login"}
-                    class="hidden sm:inline-flex items-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
+                    class="hidden sm:inline-flex items-center rounded-full border border-[#D1D5DB] dark:border-[#343B48] px-4 py-2 text-xs font-semibold text-[#1C1917] dark:text-[#F5EFE6] hover:border-[#B84A27] hover:text-[#B84A27] transition-colors"
                   >
                     Sign In
                   </.link>
@@ -225,7 +225,7 @@ defmodule RestaurantsWeb.Layouts do
                        "opacity-0 -translate-y-2"}
                   )
                 }
-                class="inline-flex md:hidden items-center justify-center rounded-full border border-[#D8CEC0] dark:border-[#342C26] p-2.5 text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#EFE8DC] dark:hover:bg-[#1E1A16] transition-colors cursor-pointer"
+                class="inline-flex md:hidden items-center justify-center rounded-full border border-[#D1D5DB] dark:border-[#343B48] p-2.5 text-[#1C1917] dark:text-[#F5EFE6] hover:bg-[#F3F4F6] dark:hover:bg-[#222731] transition-colors cursor-pointer"
               >
                 <.icon name="hero-bars-3" class="size-5" />
               </button>
@@ -236,36 +236,36 @@ defmodule RestaurantsWeb.Layouts do
         <%!-- Mobile Navigation Drawer --%>
         <div
           id="mobile-nav-drawer"
-          class="hidden md:hidden border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#FAF7F2] dark:bg-[#161310] px-4 py-5 space-y-3"
+          class="hidden md:hidden border-t border-[#E5E7EB] dark:border-[#2A303C] bg-[#FFFFFF] dark:bg-[#161920] px-4 py-5 space-y-3"
         >
           <div class="flex flex-col space-y-1">
             <.link
               navigate={~p"/"}
-              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
             >
               Home
             </.link>
             <.link
               navigate={~p"/menu"}
-              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
             >
               Menu &amp; Order
             </.link>
             <.link
               navigate={~p"/reservations"}
-              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
             >
               Reservations
             </.link>
             <.link
               navigate={~p"/about"}
-              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
             >
               Our Story
             </.link>
             <.link
               navigate={~p"/track"}
-              class="flex items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#EFE8DC] dark:hover:bg-[#241E1A]"
+              class="flex items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium hover:bg-[#F3F4F6] dark:hover:bg-[#252A34]"
             >
               <span>{if @current_user, do: "My Orders", else: "Track Order"}</span>
               <span
@@ -287,13 +287,13 @@ defmodule RestaurantsWeb.Layouts do
               </span>
             </.link>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t border-[#E7DFD3] dark:border-[#2E2722]">
+          <div class="flex items-center justify-between pt-3 border-t border-[#E5E7EB] dark:border-[#2A303C]">
             <.theme_toggle />
             <%= if @current_user do %>
               <.link
                 href={~p"/logout"}
                 method="delete"
-                class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] px-4 py-2 text-xs font-semibold"
+                class="inline-flex items-center gap-2 rounded-full border border-[#D1D5DB] px-4 py-2 text-xs font-semibold"
               >
                 Sign Out ({@current_user.name})
               </.link>
@@ -301,7 +301,7 @@ defmodule RestaurantsWeb.Layouts do
               <div class="flex items-center gap-2">
                 <.link
                   navigate={~p"/login"}
-                  class="rounded-full border border-[#D8CEC0] px-4 py-2 text-xs font-semibold"
+                  class="rounded-full border border-[#D1D5DB] px-4 py-2 text-xs font-semibold"
                 >
                   Sign In
                 </.link>
@@ -339,7 +339,7 @@ defmodule RestaurantsWeb.Layouts do
               "border-[#B91C1C]/35 bg-[#FEE2E2] text-[#7F1D1D] dark:bg-[#2A1414] dark:text-[#FECACA]"
 
             _ ->
-              "border-[#E7DFD3] bg-[#F5EFE6] text-[#1C1917]"
+              "border-[#E5E7EB] bg-[#F8F9FA] text-[#1C1917]"
           end
         ]}
       >
@@ -461,9 +461,9 @@ defmodule RestaurantsWeb.Layouts do
 
       <footer
         id="site-footer"
-        class="border-t border-[#E7DFD3] dark:border-[#2E2722] bg-[#F2EBE0] dark:bg-[#0D0B0A] text-[#57534E] dark:text-[#A89F91]"
+        class="border-t border-white/10 bg-black text-white"
       >
-        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div data-reveal="up" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div class={[
             "grid grid-cols-1 gap-12 md:grid-cols-2",
             if(@footer.show_explore_links, do: "lg:grid-cols-4", else: "lg:grid-cols-3")
@@ -475,24 +475,24 @@ defmodule RestaurantsWeb.Layouts do
                     id="footer-brand-logo"
                     src={@footer.logo_path}
                     alt={@footer.brand_name}
-                    class="h-10 w-10 rounded-full object-cover border border-[#B84A27]/30 bg-white dark:bg-[#1C1815] shadow-xs"
+                    class="h-10 w-10 rounded-full object-cover border border-white/20 bg-white/10 shadow-xs"
                   />
                 <% else %>
                   <span
                     id="footer-brand-fallback-icon"
-                    class="flex h-9 w-9 items-center justify-center rounded-full border border-[#B84A27]/30 bg-[#B84A27]/10 text-[#B84A27] dark:text-[#E07A53]"
+                    class="flex h-9 w-9 items-center justify-center rounded-full border border-[#E07A53]/40 bg-[#E07A53]/15 text-[#E07A53]"
                   >
                     <.icon name="hero-fire" class="size-4" />
                   </span>
                 <% end %>
                 <span
                   id="footer-brand-name"
-                  class="font-editorial text-xl font-semibold text-[#1C1917] dark:text-[#F5EFE6]"
+                  class="font-editorial text-xl font-semibold text-white"
                 >
                   {@footer.brand_name}
                 </span>
               </div>
-              <p id="footer-tagline" class="text-sm leading-relaxed">
+              <p id="footer-tagline" class="text-sm leading-relaxed text-white/80">
                 {@footer.tagline}
               </p>
 
@@ -511,7 +511,7 @@ defmodule RestaurantsWeb.Layouts do
                   href={@footer.instagram_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-white hover:border-[#E07A53] hover:text-[#E07A53] transition-colors"
                 >
                   <.icon name="hero-camera-micro" class="size-3.5" />
                   <span>Instagram</span>
@@ -522,7 +522,7 @@ defmodule RestaurantsWeb.Layouts do
                   href={@footer.facebook_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-white hover:border-[#E07A53] hover:text-[#E07A53] transition-colors"
                 >
                   <.icon name="hero-globe-alt-micro" class="size-3.5" />
                   <span>Facebook</span>
@@ -533,7 +533,7 @@ defmodule RestaurantsWeb.Layouts do
                   href={@footer.whatsapp_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 rounded-full border border-[#D8CEC0] dark:border-[#342C26] px-3 py-1 text-xs font-medium text-[#1C1917] dark:text-[#E7E0D5] hover:border-[#B84A27] hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-white hover:border-[#E07A53] hover:text-[#E07A53] transition-colors"
                 >
                   <.icon name="hero-chat-bubble-left-right-micro" class="size-3.5" />
                   <span>WhatsApp</span>
@@ -542,13 +542,13 @@ defmodule RestaurantsWeb.Layouts do
             </div>
 
             <div id="footer-hours" class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white">
                 {@footer.hours_title}
               </h3>
-              <dl class="space-y-2 text-sm">
+              <dl class="space-y-2 text-sm text-white/80">
                 <div :for={row <- @footer_hours} class="flex justify-between gap-4">
                   <dt>{row.label}</dt>
-                  <dd :if={row.value} class="text-[#1C1917] dark:text-[#E7E0D5] text-right">
+                  <dd :if={row.value} class="text-white text-right">
                     {row.value}
                   </dd>
                 </div>
@@ -556,10 +556,10 @@ defmodule RestaurantsWeb.Layouts do
             </div>
 
             <div id="footer-visit" class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white">
                 {@footer.visit_title}
               </h3>
-              <p class="text-sm leading-relaxed">
+              <p class="text-sm leading-relaxed text-white/80">
                 <span :for={line <- @footer_address_lines} class="block">{line}</span>
               </p>
               <p
@@ -569,25 +569,25 @@ defmodule RestaurantsWeb.Layouts do
                 <span
                   :if={Site.present?(@footer.phone)}
                   id="footer-phone"
-                  class="block text-[#1C1917] dark:text-[#E7E0D5]"
+                  class="block text-white"
                 >
                   {@footer.phone}
                 </span>
-                <span :if={Site.present?(@footer.email)} id="footer-email" class="block">
+                <span :if={Site.present?(@footer.email)} id="footer-email" class="block text-white/80">
                   {@footer.email}
                 </span>
               </p>
             </div>
 
             <div :if={@footer.show_explore_links} id="footer-explore" class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-[#1C1917] dark:text-[#F5EFE6]">
+              <h3 class="text-xs font-semibold uppercase tracking-[0.2em] text-white">
                 {@footer.explore_title}
               </h3>
-              <ul class="space-y-2 text-sm">
+              <ul class="space-y-2 text-sm text-white/85">
                 <li>
                   <.link
                     navigate={~p"/menu"}
-                    class="hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                    class="hover:text-[#E07A53] transition-colors"
                   >
                     Seasonal Menu &amp; Order
                   </.link>
@@ -595,7 +595,7 @@ defmodule RestaurantsWeb.Layouts do
                 <li>
                   <.link
                     navigate={~p"/reservations"}
-                    class="hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                    class="hover:text-[#E07A53] transition-colors"
                   >
                     Table Reservations
                   </.link>
@@ -603,7 +603,7 @@ defmodule RestaurantsWeb.Layouts do
                 <li>
                   <.link
                     navigate={~p"/about"}
-                    class="hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                    class="hover:text-[#E07A53] transition-colors"
                   >
                     Our Hearth &amp; Story
                   </.link>
@@ -611,7 +611,7 @@ defmodule RestaurantsWeb.Layouts do
                 <li>
                   <.link
                     navigate={~p"/track"}
-                    class="hover:text-[#B84A27] dark:hover:text-[#E07A53] transition-colors"
+                    class="hover:text-[#E07A53] transition-colors"
                   >
                     Track Your Order
                   </.link>
@@ -620,7 +620,7 @@ defmodule RestaurantsWeb.Layouts do
             </div>
           </div>
 
-          <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E0D6C7] dark:border-[#26201B] pt-8 text-xs">
+          <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-white/15 pt-8 text-xs text-white/75">
             <p id="footer-copyright">&copy; {Date.utc_today().year} {@footer.copyright_text}</p>
             <p :if={Site.present?(@footer.bottom_note)} id="footer-bottom-note" class="tracking-wide">
               {@footer.bottom_note}
@@ -712,11 +712,11 @@ defmodule RestaurantsWeb.Layouts do
   def theme_toggle(assigns) do
     ~H"""
     <div
-      class="relative inline-flex flex-row items-center rounded-full border border-[#DDD3C5] dark:border-[#342C26] bg-[#EFE8DC] dark:bg-[#1E1A16] p-0.5"
+      class="relative inline-flex flex-row items-center rounded-full border border-[#D1D5DB] dark:border-[#343B48] bg-[#F3F4F6] dark:bg-[#222731] p-0.5"
       role="group"
       aria-label="Theme switcher"
     >
-      <div class="pointer-events-none absolute top-0.5 bottom-0.5 w-[calc(33.333%-2px)] rounded-full bg-white dark:bg-[#312A24] shadow-sm left-0.5 [[data-theme=light]_&]:left-[33.333%] [[data-theme=dark]_&]:left-[66.666%] [[data-theme-source=system]_&]:!left-0.5 transition-[left] duration-200" />
+      <div class="pointer-events-none absolute top-0.5 bottom-0.5 w-[calc(33.333%-2px)] rounded-full bg-white dark:bg-[#323946] shadow-sm left-0.5 [[data-theme=light]_&]:left-[33.333%] [[data-theme=dark]_&]:left-[66.666%] [[data-theme-source=system]_&]:!left-0.5 transition-[left] duration-200" />
 
       <button
         type="button"
